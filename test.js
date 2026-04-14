@@ -66,8 +66,3 @@ function animate() {
 
 animate();
 
-
-
-
-
-
