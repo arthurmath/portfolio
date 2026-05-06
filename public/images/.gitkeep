@@ -1,0 +1,2 @@
+# Drop section images here.
+# Reference them from src/data/sections.ts via `content.image: '/images/your-image.jpg'`.

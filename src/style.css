@@ -1,0 +1,62 @@
+:root {
+  --hud-fg: #ffffff;
+  --hud-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+  --font-stack: 'Trebuchet MS', 'Comic Sans MS', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #7ec6ff;
+  font-family: var(--font-stack);
+  color: #1c2a3a;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+#scene.dragging {
+  cursor: grabbing;
+}
+
+#hud {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hud-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: var(--hud-fg);
+  text-shadow: var(--hud-shadow);
+}
+
+.hud-hint {
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: var(--hud-shadow);
+}

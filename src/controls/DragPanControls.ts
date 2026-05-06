@@ -1,0 +1,208 @@
+import * as THREE from 'three';
+import type { Updatable } from '../types';
+
+export interface DragPanOptions {
+  pivot?: THREE.Vector3;
+  panLimit?: number;
+  minDistance?: number;
+  maxDistance?: number;
+  dampingPan?: number;
+  dampingZoom?: number;
+  zoomSpeed?: number;
+}
+
+/**
+ * Camera controls with a fixed orientation.
+ *
+ *  - drag pans the camera in the world XZ plane (using the camera's right
+ *    axis and its forward projected onto XZ, so panning feels correct under
+ *    the locked 3/4 angle)
+ *  - scroll zooms the camera along its constant view direction
+ *  - quaternion is computed once at init and never modified afterwards
+ *
+ * Position model:   camera.position = pivot + viewDir * distance
+ *   where pivot.xz is panned, distance is zoomed, and viewDir is constant.
+ */
+export class DragPanControls implements Updatable {
+  enabled = true;
+
+  private readonly camera: THREE.PerspectiveCamera;
+  private readonly domElement: HTMLElement;
+  private readonly viewDir: THREE.Vector3;
+  private readonly initialDistance: number;
+
+  private readonly pivot: THREE.Vector3;
+  private readonly pivotTarget: THREE.Vector3;
+  private distance: number;
+  private distanceTarget: number;
+
+  private readonly panLimit: number;
+  private readonly minDistance: number;
+  private readonly maxDistance: number;
+  private readonly dampingPan: number;
+  private readonly dampingZoom: number;
+  private readonly zoomSpeed: number;
+
+  private isDragging = false;
+  private pointerId: number | null = null;
+  private lastClientX = 0;
+  private lastClientY = 0;
+
+  private readonly _right = new THREE.Vector3();
+  private readonly _forward = new THREE.Vector3();
+
+  constructor(
+    camera: THREE.PerspectiveCamera,
+    domElement: HTMLElement,
+    options: DragPanOptions = {},
+  ) {
+    this.camera = camera;
+    this.domElement = domElement;
+
+    const pivot = options.pivot ?? new THREE.Vector3(0, 0, 0);
+    this.pivot = pivot.clone();
+    this.pivotTarget = pivot.clone();
+
+    const offset = new THREE.Vector3().subVectors(camera.position, pivot);
+    this.initialDistance = offset.length();
+    this.viewDir = offset.clone().normalize();
+    this.distance = this.initialDistance;
+    this.distanceTarget = this.initialDistance;
+
+    this.panLimit = options.panLimit ?? 8;
+    this.minDistance = options.minDistance ?? Math.max(4, this.initialDistance * 0.4);
+    this.maxDistance = options.maxDistance ?? this.initialDistance * 1.8;
+    this.dampingPan = options.dampingPan ?? 0.18;
+    this.dampingZoom = options.dampingZoom ?? 0.2;
+    this.zoomSpeed = options.zoomSpeed ?? 0.0015;
+
+    camera.lookAt(pivot);
+    camera.updateMatrixWorld();
+
+    this.attach();
+  }
+
+  private attach(): void {
+    this.domElement.addEventListener('pointerdown', this.onPointerDown);
+    this.domElement.addEventListener('pointermove', this.onPointerMove);
+    this.domElement.addEventListener('pointerup', this.onPointerUp);
+    this.domElement.addEventListener('pointercancel', this.onPointerUp);
+    this.domElement.addEventListener('wheel', this.onWheel, { passive: false });
+  }
+
+  dispose(): void {
+    this.domElement.removeEventListener('pointerdown', this.onPointerDown);
+    this.domElement.removeEventListener('pointermove', this.onPointerMove);
+    this.domElement.removeEventListener('pointerup', this.onPointerUp);
+    this.domElement.removeEventListener('pointercancel', this.onPointerUp);
+    this.domElement.removeEventListener('wheel', this.onWheel);
+  }
+
+  /**
+   * Re-derive pivot/distance state from the current camera.position so that,
+   * after an external camera animation (e.g. a GSAP fly-in), resuming user
+   * input is seamless.
+   */
+  syncFromCamera(): void {
+    const distAlongView = new THREE.Vector3()
+      .subVectors(this.camera.position, this.pivot)
+      .dot(this.viewDir);
+    this.distanceTarget = THREE.MathUtils.clamp(
+      distAlongView,
+      this.minDistance,
+      this.maxDistance,
+    );
+    this.distance = this.distanceTarget;
+
+    const newPivot = new THREE.Vector3()
+      .copy(this.camera.position)
+      .addScaledVector(this.viewDir, -this.distance);
+    newPivot.x = THREE.MathUtils.clamp(newPivot.x, -this.panLimit, this.panLimit);
+    newPivot.z = THREE.MathUtils.clamp(newPivot.z, -this.panLimit, this.panLimit);
+    this.pivot.copy(newPivot);
+    this.pivotTarget.copy(newPivot);
+    this.applyPosition();
+  }
+
+  update(_delta: number, _elapsed: number): void {
+    this.pivot.lerp(this.pivotTarget, this.dampingPan);
+    this.distance += (this.distanceTarget - this.distance) * this.dampingZoom;
+    this.applyPosition();
+  }
+
+  private applyPosition(): void {
+    this.camera.position
+      .copy(this.pivot)
+      .addScaledVector(this.viewDir, this.distance);
+  }
+
+  private worldUnitsPerPixel(): number {
+    const fovRad = (this.camera.fov * Math.PI) / 180;
+    const heightAtDistance = 2 * Math.tan(fovRad / 2) * this.distance;
+    return heightAtDistance / this.domElement.clientHeight;
+  }
+
+  private getCameraRightOnXZ(out: THREE.Vector3): THREE.Vector3 {
+    out.setFromMatrixColumn(this.camera.matrixWorld, 0);
+    out.y = 0;
+    if (out.lengthSq() < 1e-6) out.set(1, 0, 0);
+    return out.normalize();
+  }
+
+  private getCameraForwardOnXZ(out: THREE.Vector3): THREE.Vector3 {
+    out.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
+    out.y = 0;
+    if (out.lengthSq() < 1e-6) out.set(0, 0, -1);
+    return out.normalize();
+  }
+
+  private readonly onPointerDown = (e: PointerEvent): void => {
+    if (!this.enabled) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    this.isDragging = true;
+    this.pointerId = e.pointerId;
+    this.lastClientX = e.clientX;
+    this.lastClientY = e.clientY;
+    this.domElement.setPointerCapture(e.pointerId);
+    this.domElement.classList.add('dragging');
+  };
+
+  private readonly onPointerMove = (e: PointerEvent): void => {
+    if (!this.enabled || !this.isDragging || e.pointerId !== this.pointerId) return;
+    const dx = e.clientX - this.lastClientX;
+    const dy = e.clientY - this.lastClientY;
+    this.lastClientX = e.clientX;
+    this.lastClientY = e.clientY;
+
+    const k = this.worldUnitsPerPixel();
+    const right = this.getCameraRightOnXZ(this._right);
+    const forward = this.getCameraForwardOnXZ(this._forward);
+
+    this.pivotTarget.addScaledVector(right, -dx * k);
+    this.pivotTarget.addScaledVector(forward, -dy * k);
+
+    this.pivotTarget.x = THREE.MathUtils.clamp(this.pivotTarget.x, -this.panLimit, this.panLimit);
+    this.pivotTarget.z = THREE.MathUtils.clamp(this.pivotTarget.z, -this.panLimit, this.panLimit);
+  };
+
+  private readonly onPointerUp = (e: PointerEvent): void => {
+    if (e.pointerId !== this.pointerId) return;
+    this.isDragging = false;
+    this.pointerId = null;
+    if (this.domElement.hasPointerCapture(e.pointerId)) {
+      this.domElement.releasePointerCapture(e.pointerId);
+    }
+    this.domElement.classList.remove('dragging');
+  };
+
+  private readonly onWheel = (e: WheelEvent): void => {
+    if (!this.enabled) return;
+    e.preventDefault();
+    const factor = 1 + e.deltaY * this.zoomSpeed;
+    this.distanceTarget = THREE.MathUtils.clamp(
+      this.distanceTarget * factor,
+      this.minDistance,
+      this.maxDistance,
+    );
+  };
+}
