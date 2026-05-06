@@ -4,8 +4,6 @@ npm install
 npm run dev
 
 Go to: http://localhost:5173/test.html
-<<<<<<< HEAD
-=======
 
 
 
@@ -30,4 +28,3 @@ Dev Projects : SubwayAI (import character), RaceAI, Kaggle notebooks, bitcoin, N
 Skills : Python, JS… + logos
 Other projects : Group theory paper, philosophical essay, AI consciousness company talk
 Hobbies : trumpet, travels, skateboard, football
->>>>>>> 4bdfdf16bd66c250e7e30ee3601c93ee59bb0c4a
