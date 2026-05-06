@@ -15,8 +15,8 @@
 		<script type="importmap">
 			{
 				"imports": {
-					"three": "../build/three.module.js",
-					"three/addons/": "./jsm/"
+					"three": "https://unpkg.com/three@0.183.2/build/three.module.js",
+					"three/addons/": "https://unpkg.com/three@0.183.2/examples/jsm/"
 				}
 			}
 		</script>
@@ -54,7 +54,7 @@
 				scene.add( dirLight2 );
 
 				const loader = new VOXLoader();
-				loader.load( 'models/vox/monu10.vox', function ( result ) {
+				loader.load( 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/models/vox/monu10.vox', function ( result ) {
 
 					const mesh = result.scene.children[ 0 ];
 					mesh.position.y = 0;

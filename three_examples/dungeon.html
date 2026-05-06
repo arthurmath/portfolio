@@ -18,8 +18,8 @@
 		<script type="importmap">
 			{
 				"imports": {
-					"three": "../build/three.module.js",
-					"three/addons/": "./jsm/"
+					"three": "https://unpkg.com/three@0.183.2/build/three.module.js",
+					"three/addons/": "https://unpkg.com/three@0.183.2/examples/jsm/"
 				}
 			}
 		</script>
@@ -64,7 +64,7 @@
 				document.body.appendChild( stats.dom );
 
 				new UltraHDRLoader()
-					.setPath( 'textures/equirectangular/' )
+					.setPath( 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/equirectangular/' )
 					.load( 'royal_esplanade_2k.hdr.jpg', function ( texture ) {
 
 						texture.mapping = THREE.EquirectangularReflectionMapping;
@@ -73,7 +73,7 @@
 
 						// model
 
-						const loader = new GLTFLoader().setPath( 'models/gltf/' );
+						const loader = new GLTFLoader().setPath( 'https://raw.githubusercontent.com/mrdoob/three.js/master/examples/models/gltf/' );
 						loader.load( 'dungeon_warkarma.glb', async function ( gltf ) {
 
 							const model = gltf.scene;
