@@ -179,7 +179,7 @@ export class DragPanControls implements Updatable {
     const forward = this.getCameraForwardOnXZ(this._forward);
 
     this.pivotTarget.addScaledVector(right, -dx * k);
-    this.pivotTarget.addScaledVector(forward, -dy * k);
+    this.pivotTarget.addScaledVector(forward, dy * k);
 
     this.pivotTarget.x = THREE.MathUtils.clamp(this.pivotTarget.x, -this.panLimit, this.panLimit);
     this.pivotTarget.z = THREE.MathUtils.clamp(this.pivotTarget.z, -this.panLimit, this.panLimit);

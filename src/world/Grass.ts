@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { ISLAND_TOP_RADIUS, ISLAND_TOP_Y } from './Island';
 import type { Updatable } from '../types';
 
-const BLADE_COUNT = 4500;
-const BLADE_HEIGHT = 0.6;
-const BLADE_HALF_WIDTH = 0.05;
-const PLACE_RADIUS = ISLAND_TOP_RADIUS - 0.6;
+const BLADE_COUNT = 16000;
+const BLADE_HEIGHT = 1.0;
+const BLADE_HALF_WIDTH = 0.04;
+const PLACE_RADIUS = ISLAND_TOP_RADIUS - 0.3;
 
-const GRASS_BASE = new THREE.Color(0x6dbe45);
-const GRASS_TIP = new THREE.Color(0xb6e25b);
+const GRASS_BASE = new THREE.Color(0x60c824);
+const GRASS_TIP = new THREE.Color(0xb4f040);
 
 /**
  * Instanced low-poly grass blades with a vertex-shader wind sway.
@@ -21,10 +21,9 @@ export class Grass implements Updatable {
   constructor() {
     const geo = Grass.makeBladeGeometry();
 
-    const mat = new THREE.MeshLambertMaterial({
+    const mat = new THREE.MeshBasicMaterial({
       vertexColors: true,
       side: THREE.DoubleSide,
-      flatShading: true,
     });
 
     this.uniforms = { uTime: { value: 0 } };
@@ -66,9 +65,17 @@ export class Grass implements Updatable {
        BLADE_HALF_WIDTH, 0, 0,
        0, BLADE_HEIGHT, 0,
     ]);
-    const normals = new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1]);
+    const normals = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]);
+    // Dark at the base (ground-shadow AO), full brightness at the tip.
+    // Multiplied with per-instance green color → natural gradient per blade.
+    const colors = new Float32Array([
+      0.3, 0.3, 0.3,
+      0.3, 0.3, 0.3,
+      1.0, 1.0, 1.0,
+    ]);
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     return geo;
   }
 
@@ -89,7 +96,7 @@ export class Grass implements Updatable {
       dummy.updateMatrix();
       this.mesh.setMatrixAt(i, dummy.matrix);
 
-      tmpColor.copy(GRASS_BASE).lerp(GRASS_TIP, Math.random() * 0.6);
+      tmpColor.copy(GRASS_BASE).lerp(GRASS_TIP, Math.random() * 0.75);
       this.mesh.setColorAt(i, tmpColor);
     }
 

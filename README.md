@@ -130,12 +130,38 @@ focusPos = markerPosition + viewDir * 7
 
 ## Tweaking the scene
 
-| What                       | Where                                            |
-| -------------------------- | ------------------------------------------------ |
-| Sky / fog colors           | [`src/world/Sky.ts`](src/world/Sky.ts)           |
-| Island geometry, hills     | [`src/world/Island.ts`](src/world/Island.ts)     |
-| Water color & wave amount  | [`src/world/Water.ts`](src/world/Water.ts)       |
-| Grass density & blade size | [`src/world/Grass.ts`](src/world/Grass.ts)       |
-| Camera home pose & FOV     | [`src/core/Camera.ts`](src/core/Camera.ts)       |
-| Pan/zoom limits, damping   | [`src/App.ts`](src/App.ts) (passed to controls)  |
-| Popup styling              | [`src/ui/popup.css`](src/ui/popup.css)           |
+| What                       | Where                                           |
+| -------------------------- | ----------------------------------------------- |
+| Sky / fog colors           | [`src/world/Sky.ts`](src/world/Sky.ts)          |
+| Island geometry, hills     | [`src/world/Island.ts`](src/world/Island.ts)    |
+| Water color & wave amount  | [`src/world/Water.ts`](src/world/Water.ts)      |
+| Grass density & blade size | [`src/world/Grass.ts`](src/world/Grass.ts)      |
+| Camera home pose & FOV     | [`src/core/Camera.ts`](src/core/Camera.ts)      |
+| Pan/zoom limits, damping   | [`src/App.ts`](src/App.ts) (passed to controls) |
+| Popup styling              | [`src/ui/popup.css`](src/ui/popup.css)          |
+
+
+
+
+
+
+
+
+Full control with mouse scroll + left click on objects to see texts
+faire une option ou l’on peut se déplacer en drag to move et scroll to zoom
+UI : low poly game style, vivid colors
+no player character
+when the mouse moves hover the screen, small parallax effect
+
+
+
+Sections : 
+Formation : Prep classes, A&M (try meshy with a picture of the building ?), Sorbonne, Centrale
+Jobs : EDF (quantum computing paper), Hexamind, Niji
+Dev Projects : SubwayAI (import character), RaceAI, Kaggle notebooks, bitcoin, Newton fractales, vicfit app, magnetic simulation, vocal car agent, flappy AI
+Skills : Python, JS… + logos
+Other projects : Group theory paper, philosophical essay, AI consciousness company talk
+Hobbies : trumpet, travels, skateboard, football
+
+
+Make sections text appear on apple like glass rounded panels

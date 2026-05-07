@@ -10,9 +10,10 @@ export function createRenderer(canvas: HTMLCanvasElement): THREE.WebGLRenderer {
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.setClearColor(0x7ec6ff, 1);
+  renderer.setClearColor(0x9ed8cc, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.88;
   renderer.shadowMap.enabled = false;
 
   return renderer;
