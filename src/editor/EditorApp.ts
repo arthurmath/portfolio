@@ -157,6 +157,7 @@ export class EditorApp {
       `  position: Vec3;`,
       `  rotationY: number;`,
       `  scale: number;`,
+      `  heightOffset?: number;`,
       `}`,
       ``,
       `export interface TerrainData {`,

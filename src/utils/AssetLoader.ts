@@ -32,29 +32,39 @@ export class AssetLoader {
    */
   async loadModel(path: string): Promise<THREE.Object3D> {
     const gltf = await this.loadGLTF(path);
-    const root = gltf.scene;
+    
+    if (!gltf.scene.userData.materialsProcessed) {
+      gltf.scene.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          const mesh = obj as THREE.Mesh;
+          // Boost materials that might appear too dark in low-poly scenes
+          if (mesh.material) {
+            const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+            materials.forEach((m) => {
+              if ('envMapIntensity' in m) {
+                (m as any).envMapIntensity = 5000.0;
+              }
+              // Add a subtle emissive glow to brighten the model without changing scene lights
+              if ('emissive' in m && 'color' in m) {
+                const mat = m as any;
+                mat.emissive.copy(mat.color).multiplyScalar(0.05);
+              }
+            });
+          }
+        }
+      });
+      gltf.scene.userData.materialsProcessed = true;
+    }
+
+    const root = gltf.scene.clone();
     root.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
         mesh.castShadow = false;
         mesh.receiveShadow = false;
-
-        // Boost materials that might appear too dark in low-poly scenes
-        if (mesh.material) {
-          const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-          materials.forEach((m) => {
-            if ('envMapIntensity' in m) {
-              (m as any).envMapIntensity = 5000.0;
-            }
-            // Add a subtle emissive glow to brighten the model without changing scene lights
-            if ('emissive' in m && 'color' in m) {
-              const mat = m as any;
-              mat.emissive.copy(mat.color).multiplyScalar(0.05);
-            }
-          });
-        }
       }
     });
+
     return root;
   }
 }

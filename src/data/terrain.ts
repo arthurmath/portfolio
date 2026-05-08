@@ -11,6 +11,7 @@ export interface PlacedObject {
   /** Euler Y-rotation in radians. */
   rotationY: number;
   scale: number;
+  heightOffset?: number;
 }
 
 /**

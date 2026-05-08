@@ -23,6 +23,7 @@ export class ObjectPlacer {
   /** Model path to place on next click. */
   selectedModelPath = '/models/Pine.glb';
   selectedScale = 1.0;
+  selectedHeightOffset = 0.0;
 
   private placing = false; // "place on click" mode
   private active = false;
@@ -113,7 +114,6 @@ export class ObjectPlacer {
     this.scene.remove(rt.helper);
     const idx = this.objects.indexOf(rt);
     if (idx >= 0) this.objects.splice(idx, 1);
-    disposeObject(rt.root);
   }
 
   duplicateSelected(): void {
@@ -141,6 +141,16 @@ export class ObjectPlacer {
     this.selected.helper.update();
   }
 
+  setSelectedHeightOffset(offset: number): void {
+    if (!this.selected) return;
+    const oldOffset = this.selected.data.heightOffset || 0;
+    const diff = offset - oldOffset;
+    this.selected.data.heightOffset = offset;
+    this.selected.data.position[1] += diff;
+    this.selected.root.position.y += diff;
+    this.selected.helper.update();
+  }
+
   getObjects(): PlacedObject[] {
     return this.objects.map((rt) => ({ ...rt.data }));
   }
@@ -155,7 +165,6 @@ export class ObjectPlacer {
     for (const rt of this.objects) {
       this.scene.remove(rt.root);
       this.scene.remove(rt.helper);
-      disposeObject(rt.root);
     }
     this.objects.length = 0;
   }
@@ -251,9 +260,10 @@ export class ObjectPlacer {
     const obj: PlacedObject = {
       id: nextId(),
       modelPath: this.selectedModelPath,
-      position: [pt.x, pt.y, pt.z],
+      position: [pt.x, pt.y + this.selectedHeightOffset, pt.z],
       rotationY: 0,
       scale: this.selectedScale,
+      heightOffset: this.selectedHeightOffset,
     };
     this.loadAndAdd(obj);
   }
@@ -275,8 +285,9 @@ export class ObjectPlacer {
 
   private moveSelected(pt: THREE.Vector3): void {
     if (!this.selected) return;
-    this.selected.root.position.set(pt.x, pt.y, pt.z);
-    this.selected.data.position = [pt.x, pt.y, pt.z];
+    const offset = this.selected.data.heightOffset || 0;
+    this.selected.root.position.set(pt.x, pt.y + offset, pt.z);
+    this.selected.data.position = [pt.x, pt.y + offset, pt.z];
     this.selected.helper.update();
   }
 
@@ -304,24 +315,25 @@ export class ObjectPlacer {
         this.scene.add(this.ghost);
       } catch { return; }
     }
-    this.ghost.position.set(pt.x, pt.y, pt.z);
+    this.ghost.position.set(pt.x, pt.y + this.selectedHeightOffset, pt.z);
     this.ghost.scale.setScalar(this.selectedScale);
   }
 
   private removeGhost(): void {
     if (this.ghost) {
-      disposeObject(this.ghost);
+      disposeGhost(this.ghost);
       this.scene.remove(this.ghost);
       this.ghost = null;
     }
   }
 }
 
-function disposeObject(obj: THREE.Object3D): void {
+function disposeGhost(obj: THREE.Object3D): void {
   obj.traverse((c) => {
     const mesh = c as THREE.Mesh;
     if (mesh.isMesh) {
-      mesh.geometry?.dispose();
+      // Do NOT dispose geometry, it's shared from the cache.
+      // Only dispose the custom ghost material we created.
       const m = mesh.material;
       if (Array.isArray(m)) m.forEach((x) => x.dispose());
       else (m as THREE.Material)?.dispose();

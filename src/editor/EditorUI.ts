@@ -206,6 +206,17 @@ export class EditorUI {
       onChange: (v) => { this.app.placer.setSelectedRotation(v); },
     }));
 
+    sec.appendChild(slider({
+      label: 'Height Offset',
+      min: -2, max: 2, step: 0.05,
+      value: 0,
+      fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)}`,
+      onChange: (v) => {
+        this.app.placer.selectedHeightOffset = v;
+        this.app.placer.setSelectedHeightOffset(v);
+      },
+    }));
+
     // Place / select toggle
     const placeBtn = el('button', 'ep-btn');
     placeBtn.textContent = '＋ Place on Click';

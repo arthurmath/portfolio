@@ -14,7 +14,7 @@ const LAND_COLORS = [
   new THREE.Color(0x5e9a48),
 ];
 
-const MOUNTAIN_COLOR = new THREE.Color(0x8b4513);
+const MOUNTAIN_COLOR = new THREE.Color(0x888888);
 const SNOW_COLOR = new THREE.Color(0xe8e8e0);
 const BEACH_COLOR = new THREE.Color(0xd9c080);
 const BEACH_WET_COLOR = new THREE.Color(0xb8a060);
@@ -310,7 +310,7 @@ export class Island {
     };
 
     return (d(ix0, iz0) * (1 - tx) + d(ix1, iz0) * tx) * (1 - tz) +
-           (d(ix0, iz1) * (1 - tx) + d(ix1, iz1) * tx) * tz;
+      (d(ix0, iz1) * (1 - tx) + d(ix1, iz1) * tx) * tz;
   }
 
   private elevationToColor(elevation: number): THREE.Color {
