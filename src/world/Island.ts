@@ -4,9 +4,7 @@ import { createNoise3D, terrainNoise } from '../utils/SimplexNoise';
 export const ISLAND_SIZE = 40;
 export const ISLAND_SEGMENTS = 100;
 
-/** Horizontal extent for grass placement (matches terrain mask radius in `getElevationAt`). */
 export const ISLAND_TOP_RADIUS = ISLAND_SIZE * 0.4;
-/** Approximate ground height for instanced props near the island center. */
 export const ISLAND_TOP_Y = 1.2;
 
 const LAND_COLORS = [
@@ -24,67 +22,75 @@ const BEACH_WET_COLOR = new THREE.Color(0xb8a060);
 /** Elevation below which land is beach/sand instead of grass. Must match GRASS_MIN_ELEV in Grass.ts. */
 export const BEACH_HIGH = 0.4;
 
+const SEG = ISLAND_SEGMENTS;
+const SEG1 = SEG + 1; // 101
+const HALF = ISLAND_SIZE / 2; // 20
+const STEP = ISLAND_SIZE / SEG; // 0.4
+
 /**
- * Stylized low-poly island created from a flat plane with noise-based terrain.
+ * Stylized low-poly island with noise-based terrain and an optional sculpt layer.
+ *
+ * Sculpt layer is stored as a sparse Float32Array of per-vertex height deltas,
+ * indexed as: iz * SEG1 + ix  (ix: 0→SEG maps x: -HALF→+HALF, same for z).
+ * Call `applyBrush()` to paint, `applySmooth()` to relax, and the geometry
+ * updates in-place without rebuilding.
  */
 export class Island {
   readonly group: THREE.Group;
   readonly mesh: THREE.Mesh;
+
+  /** Noise-derived heights before sculpting. Read-only from outside. */
+  readonly baseHeights: Float32Array;
+  /** Per-vertex sculpt deltas — modify directly and call applyHeightsAndColors(). */
+  readonly sculptDeltas: Float32Array;
+
   private readonly noise: (x: number, y: number, z: number) => number;
   private readonly mountainNoise: (x: number, y: number, z: number) => number;
 
-  constructor(seed: number = 123) {
+  /**
+   * Maps grid coordinate (iz * SEG1 + ix) → geometry vertex index.
+   * Needed because PlaneGeometry vertex order is not guaranteed to match grid order.
+   */
+  private readonly gridToVertex: Int32Array;
+
+  constructor(seed: number = 123, sculptDeltas?: Record<number, number>) {
     this.group = new THREE.Group();
     this.group.name = 'Island';
 
     this.noise = createNoise3D(seed);
     this.mountainNoise = createNoise3D(seed + 1);
 
-    const geo = new THREE.PlaneGeometry(ISLAND_SIZE, ISLAND_SIZE, ISLAND_SEGMENTS, ISLAND_SEGMENTS);
+    const vertexCount = SEG1 * SEG1;
+    this.baseHeights = new Float32Array(vertexCount);
+    this.sculptDeltas = new Float32Array(vertexCount);
+
+    if (sculptDeltas) {
+      for (const [key, delta] of Object.entries(sculptDeltas)) {
+        const i = Number(key);
+        if (i >= 0 && i < vertexCount) this.sculptDeltas[i] = delta;
+      }
+    }
+
+    const geo = new THREE.PlaneGeometry(ISLAND_SIZE, ISLAND_SIZE, SEG, SEG);
     geo.rotateX(-Math.PI / 2);
 
-    const posAttr = geo.attributes.position;
-    const vertexCount = posAttr.count;
-    const colors = new Float32Array(vertexCount * 3);
-    const oceanDepth = new Float32Array(vertexCount);
+    const posAttr = geo.attributes.position as THREE.BufferAttribute;
 
+    // Build grid→vertex lookup and precompute base heights
+    this.gridToVertex = new Int32Array(SEG1 * SEG1).fill(-1);
     for (let i = 0; i < vertexCount; i++) {
       const x = posAttr.getX(i);
       const z = posAttr.getZ(i);
-
-      const elevation = this.getElevationAt(x, z);
-      const isLand = elevation > 0.1;
-
-      let color: THREE.Color;
-      if (isLand) {
-        if (elevation > 2.5) {
-          color = MOUNTAIN_COLOR.clone().lerp(SNOW_COLOR, (elevation - 2.5) / 1.0);
-        } else if (elevation > 1.2) {
-          color = LAND_COLORS[3].clone().lerp(MOUNTAIN_COLOR, (elevation - 1.2) / 1.3);
-        } else if (elevation > BEACH_HIGH) {
-          const t = Math.min(1, (elevation - BEACH_HIGH) / (1.2 - BEACH_HIGH));
-          const idx = Math.floor(t * (LAND_COLORS.length - 1));
-          const frac = t * (LAND_COLORS.length - 1) - idx;
-          color = LAND_COLORS[idx].clone().lerp(LAND_COLORS[Math.min(idx + 1, LAND_COLORS.length - 1)], frac);
-        } else {
-          // Beach/sand strip near water — wet sand at the shore, dry sand further up
-          const t = (elevation - 0.1) / (BEACH_HIGH - 0.1);
-          color = BEACH_WET_COLOR.clone().lerp(BEACH_COLOR, t);
-        }
-        oceanDepth[i] = -1;
-      } else {
-        color = new THREE.Color(0x2a8ca0);
-        oceanDepth[i] = 1.0;
+      const ix = Math.round((x + HALF) / STEP);
+      const iz = Math.round((z + HALF) / STEP);
+      if (ix >= 0 && ix <= SEG && iz >= 0 && iz <= SEG) {
+        this.gridToVertex[iz * SEG1 + ix] = i;
       }
-
-      posAttr.setY(i, elevation);
-
-      colors[i * 3] = color.r;
-      colors[i * 3 + 1] = color.g;
-      colors[i * 3 + 2] = color.b;
+      this.baseHeights[i] = this.computeBaseElevation(x, z);
     }
 
-    geo.computeVertexNormals();
+    const colors = new Float32Array(vertexCount * 3);
+    const oceanDepth = new Float32Array(vertexCount);
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     geo.setAttribute('oceanDepth', new THREE.BufferAttribute(oceanDepth, 1));
 
@@ -98,9 +104,181 @@ export class Island {
     this.mesh.receiveShadow = true;
     this.mesh.castShadow = true;
     this.group.add(this.mesh);
+
+    this.applyHeightsAndColors();
   }
 
-  public getElevationAt(x: number, z: number): number {
+  // ─── Public API ─────────────────────────────────────────────────────────────
+
+  /** Re-apply all heights + recompute vertex colors and normals. */
+  applyHeightsAndColors(): void {
+    const geo = this.mesh.geometry;
+    const posAttr = geo.attributes.position as THREE.BufferAttribute;
+    const colorAttr = geo.attributes.color as THREE.BufferAttribute;
+    const depthAttr = geo.attributes.oceanDepth as THREE.BufferAttribute;
+    const n = SEG1 * SEG1;
+
+    for (let i = 0; i < n; i++) {
+      const elevation = this.baseHeights[i] + this.sculptDeltas[i];
+      posAttr.setY(i, elevation);
+      const c = this.elevationToColor(elevation);
+      colorAttr.setXYZ(i, c.r, c.g, c.b);
+      depthAttr.setX(i, elevation > 0.1 ? -1 : 1);
+    }
+
+    posAttr.needsUpdate = true;
+    colorAttr.needsUpdate = true;
+    depthAttr.needsUpdate = true;
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    geo.computeBoundingBox();
+  }
+
+  /**
+   * Paint a height delta at (worldX, worldZ) with a smooth falloff brush.
+   * delta > 0 raises, delta < 0 lowers.
+   */
+  applyBrush(worldX: number, worldZ: number, delta: number, radius: number): void {
+    const cx = (worldX + HALF) / STEP;
+    const cz = (worldZ + HALF) / STEP;
+    const rg = radius / STEP;
+
+    const ixMin = Math.max(0, Math.floor(cx - rg));
+    const ixMax = Math.min(SEG, Math.ceil(cx + rg));
+    const izMin = Math.max(0, Math.floor(cz - rg));
+    const izMax = Math.min(SEG, Math.ceil(cz + rg));
+
+    for (let iz = izMin; iz <= izMax; iz++) {
+      for (let ix = ixMin; ix <= ixMax; ix++) {
+        const vx = ix * STEP - HALF;
+        const vz = iz * STEP - HALF;
+        const dist = Math.sqrt((vx - worldX) ** 2 + (vz - worldZ) ** 2);
+        if (dist > radius) continue;
+
+        const t = 1 - dist / radius;
+        const falloff = t * t * (3 - 2 * t); // smoothstep
+
+        const vi = this.gridToVertex[iz * SEG1 + ix];
+        if (vi < 0) continue;
+        this.sculptDeltas[vi] += delta * falloff;
+      }
+    }
+
+    this.applyHeightsAndColors();
+  }
+
+  /** Relax/smooth the sculpt layer near (worldX, worldZ). */
+  applySmooth(worldX: number, worldZ: number, radius: number): void {
+    const cx = (worldX + HALF) / STEP;
+    const cz = (worldZ + HALF) / STEP;
+    const rg = radius / STEP;
+
+    const ixMin = Math.max(0, Math.floor(cx - rg));
+    const ixMax = Math.min(SEG, Math.ceil(cx + rg));
+    const izMin = Math.max(0, Math.floor(cz - rg));
+    const izMax = Math.min(SEG, Math.ceil(cz + rg));
+
+    const DIRS: [number, number][] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+    for (let iz = izMin; iz <= izMax; iz++) {
+      for (let ix = ixMin; ix <= ixMax; ix++) {
+        const vx = ix * STEP - HALF;
+        const vz = iz * STEP - HALF;
+        const dist = Math.sqrt((vx - worldX) ** 2 + (vz - worldZ) ** 2);
+        if (dist > radius) continue;
+
+        const vi = this.gridToVertex[iz * SEG1 + ix];
+        if (vi < 0) continue;
+
+        let sum = 0, count = 0;
+        for (const [dix, diz] of DIRS) {
+          const nix = ix + dix, niz = iz + diz;
+          if (nix < 0 || nix > SEG || niz < 0 || niz > SEG) continue;
+          const nvi = this.gridToVertex[niz * SEG1 + nix];
+          if (nvi < 0) continue;
+          sum += this.sculptDeltas[nvi];
+          count++;
+        }
+        if (count === 0) continue;
+
+        const avg = sum / count;
+        const t = 1 - dist / radius;
+        const strength = t * t * (3 - 2 * t) * 0.35;
+        this.sculptDeltas[vi] += (avg - this.sculptDeltas[vi]) * strength;
+      }
+    }
+
+    this.applyHeightsAndColors();
+  }
+
+  /** Flatten an area to the average height within the radius. */
+  applyFlatten(worldX: number, worldZ: number, radius: number): void {
+    const cx = (worldX + HALF) / STEP;
+    const cz = (worldZ + HALF) / STEP;
+    const rg = radius / STEP;
+
+    const ixMin = Math.max(0, Math.floor(cx - rg));
+    const ixMax = Math.min(SEG, Math.ceil(cx + rg));
+    const izMin = Math.max(0, Math.floor(cz - rg));
+    const izMax = Math.min(SEG, Math.ceil(cz + rg));
+
+    // First pass: compute target height (average in radius)
+    let sum = 0, count = 0;
+    for (let iz = izMin; iz <= izMax; iz++) {
+      for (let ix = ixMin; ix <= ixMax; ix++) {
+        const vx = ix * STEP - HALF;
+        const vz = iz * STEP - HALF;
+        if ((vx - worldX) ** 2 + (vz - worldZ) ** 2 > radius * radius) continue;
+        const vi = this.gridToVertex[iz * SEG1 + ix];
+        if (vi < 0) continue;
+        sum += this.baseHeights[vi] + this.sculptDeltas[vi];
+        count++;
+      }
+    }
+    if (count === 0) return;
+    const target = sum / count;
+
+    // Second pass: move vertices toward target
+    for (let iz = izMin; iz <= izMax; iz++) {
+      for (let ix = ixMin; ix <= ixMax; ix++) {
+        const vx = ix * STEP - HALF;
+        const vz = iz * STEP - HALF;
+        const dist = Math.sqrt((vx - worldX) ** 2 + (vz - worldZ) ** 2);
+        if (dist > radius) continue;
+        const vi = this.gridToVertex[iz * SEG1 + ix];
+        if (vi < 0) continue;
+        const t = 1 - dist / radius;
+        const strength = t * t * (3 - 2 * t);
+        const current = this.baseHeights[vi] + this.sculptDeltas[vi];
+        this.sculptDeltas[vi] += (target - current) * strength;
+      }
+    }
+
+    this.applyHeightsAndColors();
+  }
+
+  /**
+   * Sample terrain elevation at any world (x, z), including sculpt layer.
+   * Uses bilinear interpolation from the vertex grid.
+   */
+  getElevationAt(x: number, z: number): number {
+    return this.computeBaseElevation(x, z) + this.interpolateSculpt(x, z);
+  }
+
+  /** Export only the non-zero sculpt deltas as a sparse record. */
+  exportSculptDeltas(threshold = 0.0005): Record<number, number> {
+    const out: Record<number, number> = {};
+    for (let i = 0; i < this.sculptDeltas.length; i++) {
+      if (Math.abs(this.sculptDeltas[i]) > threshold) {
+        out[i] = Math.round(this.sculptDeltas[i] * 10000) / 10000;
+      }
+    }
+    return out;
+  }
+
+  // ─── Private ────────────────────────────────────────────────────────────────
+
+  private computeBaseElevation(x: number, z: number): number {
     const dist = Math.sqrt(x * x + z * z);
     const maxDist = ISLAND_SIZE * 0.4;
     const mask = Math.max(0, 1 - dist / maxDist);
@@ -113,5 +291,46 @@ export class Island {
 
     const elevation = (n * 0.5 + 0.5) * easedMask * 1.5 + mountainHeight;
     return elevation > 0.1 ? elevation : -0.1;
+  }
+
+  private interpolateSculpt(x: number, z: number): number {
+    const fx = (x + HALF) / STEP;
+    const fz = (z + HALF) / STEP;
+
+    const ix0 = Math.max(0, Math.min(SEG - 1, Math.floor(fx)));
+    const iz0 = Math.max(0, Math.min(SEG - 1, Math.floor(fz)));
+    const ix1 = ix0 + 1;
+    const iz1 = iz0 + 1;
+    const tx = fx - ix0;
+    const tz = fz - iz0;
+
+    const d = (gix: number, giz: number): number => {
+      const vi = this.gridToVertex[giz * SEG1 + gix];
+      return vi >= 0 ? this.sculptDeltas[vi] : 0;
+    };
+
+    return (d(ix0, iz0) * (1 - tx) + d(ix1, iz0) * tx) * (1 - tz) +
+           (d(ix0, iz1) * (1 - tx) + d(ix1, iz1) * tx) * tz;
+  }
+
+  private elevationToColor(elevation: number): THREE.Color {
+    if (elevation <= 0.1) return new THREE.Color(0x2a8ca0);
+
+    if (elevation > 2.5) {
+      return MOUNTAIN_COLOR.clone().lerp(SNOW_COLOR, Math.min(1, (elevation - 2.5)));
+    }
+    if (elevation > 1.2) {
+      return LAND_COLORS[3].clone().lerp(MOUNTAIN_COLOR, (elevation - 1.2) / 1.3);
+    }
+    if (elevation > BEACH_HIGH) {
+      const t = Math.min(1, (elevation - BEACH_HIGH) / (1.2 - BEACH_HIGH));
+      const idx = Math.floor(t * (LAND_COLORS.length - 1));
+      const frac = t * (LAND_COLORS.length - 1) - idx;
+      return LAND_COLORS[idx].clone().lerp(
+        LAND_COLORS[Math.min(idx + 1, LAND_COLORS.length - 1)], frac
+      );
+    }
+    const t = (elevation - 0.1) / (BEACH_HIGH - 0.1);
+    return BEACH_WET_COLOR.clone().lerp(BEACH_COLOR, t);
   }
 }

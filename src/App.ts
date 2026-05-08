@@ -17,7 +17,8 @@ import { DragPanControls } from './controls/DragPanControls';
 import { Picker } from './controls/Picker';
 
 import { Popup } from './ui/Popup';
-import { sections } from './data/sections';
+import { stops } from './data/stops';
+import { terrainData } from './data/terrain';
 import type { Section } from './types';
 
 const FLY_IN_DURATION = 1.2;
@@ -53,7 +54,10 @@ export class App {
 
     for (const light of createLights()) this.scene.add(light);
 
-    const island = new Island();
+    const savedDeltas = Object.keys(terrainData.sculptDeltas).length > 0
+      ? terrainData.sculptDeltas
+      : undefined;
+    const island = new Island(terrainData.seed, savedDeltas);
     this.scene.add(island.group);
 
     const grass = new Grass(island);
@@ -62,7 +66,7 @@ export class App {
     this.water = new Water();
     this.scene.add(this.water.mesh);
 
-    this.stops = new Stops(sections, this.assets, island);
+    this.stops = new Stops(stops, this.assets, island);
     this.scene.add(this.stops.group);
 
     this.controls = new DragPanControls(this.camera, this.canvas, {
@@ -102,7 +106,7 @@ export class App {
 
   private readonly handleStopClicked = (id: string): void => {
     if (this.flying) return;
-    const section: Section | undefined = sections.find((s) => s.id === id);
+    const section: Section | undefined = stops.find((s) => s.id === id);
     if (!section) return;
 
     this.flying = true;

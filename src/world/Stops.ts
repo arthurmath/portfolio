@@ -4,6 +4,7 @@ import type { Section, Updatable } from '../types';
 
 import type { Island } from './Island';
 
+
 /**
  * Builds a clickable marker per section, anchored on the island.
  *
@@ -18,8 +19,11 @@ export class Stops implements Updatable {
 
   private readonly animatedParts: THREE.Group[] = [];
   private readonly basePositions: THREE.Vector3[] = [];
+  /** Mutable reference so moveStop() can update position data. */
+  private readonly _sections: Section[];
 
   constructor(sections: Section[], assets: AssetLoader, island: Island) {
+    this._sections = sections;
     this.group = new THREE.Group();
     this.group.name = 'Stops';
 
@@ -111,6 +115,35 @@ export class Stops implements Updatable {
     const a = 1.5;
     base.scale.set(a, a, a);
     return base;
+  }
+
+  /**
+   * Re-snap every stop anchor to the current island elevation.
+   * Call this after terrain sculpting to keep markers on the surface.
+   */
+  updateElevations(island: Island): void {
+    for (const anchor of this.group.children) {
+      const id = anchor.userData.sectionId as string | undefined;
+      if (!id) continue;
+      const sec = this._sections.find((s) => s.id === id);
+      if (!sec) continue;
+      const elev = island.getElevationAt(sec.position[0], sec.position[2]);
+      anchor.position.y = elev + 0.2;
+    }
+  }
+
+  /**
+   * Move a specific stop anchor to a new XZ position, snapping Y to the island.
+   */
+  moveStop(id: string, x: number, z: number, island: Island): void {
+    const anchor = this.group.children.find((c) => c.userData.sectionId === id);
+    if (!anchor) return;
+    const sec = this._sections.find((s) => s.id === id);
+    if (!sec) return;
+    sec.position[0] = x;
+    sec.position[2] = z;
+    const elev = island.getElevationAt(x, z);
+    anchor.position.set(x, elev + 0.2, z);
   }
 
   update(_delta: number, elapsed: number): void {

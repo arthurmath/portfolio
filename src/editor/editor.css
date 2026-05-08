@@ -1,0 +1,319 @@
+/* ─── Editor panel ─────────────────────────────────────────────────────────── */
+
+#editor-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 260px;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: rgba(10, 14, 22, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-left: 1px solid rgba(255 255 255 / 0.08);
+  color: #d8e4f0;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255 255 255 / 0.12) transparent;
+}
+
+/* Inner wrapper created by EditorUI */
+.ep-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* ─── Header ─────────────────────────────────────────────────────────────────── */
+
+.ep-header {
+  padding: 14px 16px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #e8f4ff;
+  border-bottom: 1px solid rgba(255 255 255 / 0.07);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ep-logo {
+  color: #4fc3f7;
+  font-size: 16px;
+}
+
+/* ─── Mode bar ───────────────────────────────────────────────────────────────── */
+
+.ep-mode-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255 255 255 / 0.07);
+  flex-shrink: 0;
+}
+
+.ep-mode-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 0;
+  border: 1px solid rgba(255 255 255 / 0.12);
+  border-radius: 7px;
+  background: rgba(255 255 255 / 0.04);
+  color: #8ca5bf;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.ep-mode-btn:hover {
+  background: rgba(255 255 255 / 0.08);
+  color: #c8dcea;
+}
+
+.ep-mode-btn.active {
+  background: rgba(79, 195, 247, 0.18);
+  border-color: rgba(79, 195, 247, 0.45);
+  color: #4fc3f7;
+}
+
+/* ─── Section ────────────────────────────────────────────────────────────────── */
+
+.ep-section {
+  padding: 12px 14px 14px;
+  border-bottom: 1px solid rgba(255 255 255 / 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ep-section--data {
+  margin-top: auto;
+}
+
+.ep-section--hidden {
+  display: none;
+}
+
+.ep-section-title {
+  margin: 0 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5a7a94;
+}
+
+/* ─── Slider ─────────────────────────────────────────────────────────────────── */
+
+.ep-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ep-slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ep-label {
+  color: #8ca5bf;
+  font-size: 12px;
+}
+
+.ep-value {
+  color: #c8dcea;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ep-range {
+  width: 100%;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255 255 255 / 0.12);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.ep-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4fc3f7;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.ep-range::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+
+.ep-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #4fc3f7;
+  border: none;
+  cursor: pointer;
+}
+
+/* ─── Select ─────────────────────────────────────────────────────────────────── */
+
+.ep-select {
+  width: 100%;
+  padding: 6px 10px;
+  background: rgba(255 255 255 / 0.06);
+  border: 1px solid rgba(255 255 255 / 0.12);
+  border-radius: 6px;
+  color: #c8dcea;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.ep-select option {
+  background: #0d1520;
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────────────────── */
+
+.ep-btn-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ep-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid rgba(255 255 255 / 0.12);
+  background: rgba(255 255 255 / 0.06);
+  color: #a8c4d8;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ep-btn:hover {
+  background: rgba(255 255 255 / 0.1);
+  color: #d8eaf8;
+}
+
+.ep-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ep-btn.active {
+  background: rgba(79, 195, 247, 0.2);
+  border-color: rgba(79, 195, 247, 0.5);
+  color: #4fc3f7;
+}
+
+.ep-btn--primary {
+  background: rgba(79, 195, 247, 0.15);
+  border-color: rgba(79, 195, 247, 0.4);
+  color: #4fc3f7;
+}
+
+.ep-btn--primary:hover {
+  background: rgba(79, 195, 247, 0.25);
+}
+
+.ep-btn--secondary {
+  font-size: 11px;
+}
+
+/* Chip = small inline button */
+.ep-chip {
+  padding: 5px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid rgba(255 255 255 / 0.1);
+  background: rgba(255 255 255 / 0.05);
+  color: #8ca5bf;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.ep-chip:hover {
+  background: rgba(255 255 255 / 0.1);
+  color: #c8dcea;
+}
+
+.ep-chip.active {
+  background: rgba(79, 195, 247, 0.2);
+  border-color: rgba(79, 195, 247, 0.5);
+  color: #4fc3f7;
+}
+
+.ep-chip--danger {
+  color: #e57373;
+  border-color: rgba(229, 115, 115, 0.25);
+}
+
+.ep-chip--danger:hover {
+  background: rgba(229, 115, 115, 0.15);
+  border-color: rgba(229, 115, 115, 0.45);
+  color: #ef9a9a;
+}
+
+/* ─── Info text ──────────────────────────────────────────────────────────────── */
+
+.ep-info {
+  font-size: 11px;
+  color: #5a7a94;
+  line-height: 1.5;
+}
+
+.ep-info--highlight {
+  color: #8ca5bf;
+  background: rgba(255 255 255 / 0.04);
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+
+/* ─── Status bar ─────────────────────────────────────────────────────────────── */
+
+.ep-status {
+  margin-top: auto;
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-size: 11px;
+  color: #5a7a94;
+  border-top: 1px solid rgba(255 255 255 / 0.06);
+  background: rgba(0 0 0 / 0.2);
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+/* The panel overlays the canvas — no width change needed (Three.js controls pixels) */
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────────── */
+
+#editor-panel::-webkit-scrollbar { width: 4px; }
+#editor-panel::-webkit-scrollbar-track { background: transparent; }
+#editor-panel::-webkit-scrollbar-thumb {
+  background: rgba(255 255 255 / 0.1);
+  border-radius: 2px;
+}

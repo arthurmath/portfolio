@@ -12,6 +12,8 @@ export interface DragPanOptions {
   zoomSpeed?: number;
   moveSpeed?: number;
   rotateSpeed?: number;
+  /** Which mouse button triggers rotation. 0 = left (default), 2 = right. */
+  rotateButton?: 0 | 2;
 }
 
 /**
@@ -53,6 +55,7 @@ export class DragPanControls implements Updatable {
   private readonly zoomSpeed: number;
   private readonly moveSpeed: number;
   private readonly rotateSpeed: number;
+  rotateButton: 0 | 2;
 
   private isDragging = false;
   private pointerId: number | null = null;
@@ -97,6 +100,7 @@ export class DragPanControls implements Updatable {
     this.zoomSpeed = options.zoomSpeed ?? 0.0015;
     this.moveSpeed = options.moveSpeed ?? 0.2;
     this.rotateSpeed = options.rotateSpeed ?? 0.005;
+    this.rotateButton = options.rotateButton ?? 0;
 
     camera.lookAt(pivot);
     camera.updateMatrixWorld();
@@ -110,6 +114,9 @@ export class DragPanControls implements Updatable {
     this.domElement.addEventListener('pointerup', this.onPointerUp);
     this.domElement.addEventListener('pointercancel', this.onPointerUp);
     this.domElement.addEventListener('wheel', this.onWheel, { passive: false });
+    if (this.rotateButton === 2) {
+      this.domElement.addEventListener('contextmenu', this.onContextMenu);
+    }
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
   }
@@ -120,9 +127,14 @@ export class DragPanControls implements Updatable {
     this.domElement.removeEventListener('pointerup', this.onPointerUp);
     this.domElement.removeEventListener('pointercancel', this.onPointerUp);
     this.domElement.removeEventListener('wheel', this.onWheel);
+    this.domElement.removeEventListener('contextmenu', this.onContextMenu);
     window.removeEventListener('keydown', this.onKeyDown);
     window.removeEventListener('keyup', this.onKeyUp);
   }
+
+  private readonly onContextMenu = (e: Event): void => {
+    e.preventDefault();
+  };
 
   /**
    * Re-derive pivot/distance state from the current camera.position so that,
@@ -210,7 +222,7 @@ export class DragPanControls implements Updatable {
 
   private readonly onPointerDown = (e: PointerEvent): void => {
     if (!this.enabled) return;
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    if (e.pointerType === 'mouse' && e.button !== this.rotateButton) return;
     this.isDragging = true;
     this.pointerId = e.pointerId;
     this.lastClientX = e.clientX;
