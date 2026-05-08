@@ -147,11 +147,14 @@ focusPos = markerPosition + viewDir * 7
 
 
 
-Full control with mouse scroll + left click on objects to see texts
-faire une option ou l’on peut se déplacer en drag to move et scroll to zoom
-UI : low poly game style, vivid colors
-no player character
-when the mouse moves hover the screen, small parallax effect
+
+
+# Todo :
+
+keep droplets from skies
+add a big water bubble somewhere (see youtube tuto)
+finir le chemin du scroll en haut de la montagne avec un couher de soleil
+
 
 
 

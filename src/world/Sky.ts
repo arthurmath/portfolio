@@ -1,59 +1,97 @@
 import * as THREE from 'three';
 
-const HORIZON_COLOR = new THREE.Color(0x9ed8cc);
-const FOG_DENSITY = 0.008;
+/** Normalized positions (0–1) for the vertical sky gradient, bottom → top on canvas before sphere mapping. */
+export const SKY_STOP_POSITIONS = [
+  0.0, 0.12, 0.26, 0.4, 0.52, 0.62, 0.72, 0.78, 0.84, 0.91, 1.0,
+] as const;
 
-export function applySky(scene: THREE.Scene): void {
-  scene.background = new THREE.Color(HORIZON_COLOR);
-  scene.fog = new THREE.FogExp2(HORIZON_COLOR.getHex(), FOG_DENSITY);
+// export const DEFAULT_SKY_COLORS = [
+//   '#1a4a82',
+//   '#1e5c90',
+//   '#2a8cb4',
+//   '#40c8dc',
+//   '#60d8e8',
+//   '#80e8f4',
+//   '#b8f4f0',
+//   '#e0f0d0',
+//   '#f2eca8',
+//   '#fff078',
+//   '#fff050',
+// ] as const;
 
-  const skyGeo = new THREE.SphereGeometry(180, 32, 16);
-  const skyMat = new THREE.ShaderMaterial({
-    uniforms: {
-      uTopColor: { value: new THREE.Color(0x0d3360) },
-      uMidColor: { value: new THREE.Color(0x2a7bbf) },
-      uHorizonColor: { value: new THREE.Color(HORIZON_COLOR) },
-      uSunDir: { value: new THREE.Vector3(-0.56, 0.77, 0.30) },
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = normalize(position);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uTopColor;
-      uniform vec3 uMidColor;
-      uniform vec3 uHorizonColor;
-      uniform vec3 uSunDir;
-      varying vec3 vDir;
+export const DEFAULT_SKY_COLORS = [
+  '#1a4a82',
+  '#1e5c90',
+  '#2a8cb4',
+  '#40c8dc',
+  '#60d8e8',
+  '#80e8f4',
+  '#80e8f4',
+  '#80e8f4',
+  '#f2eca8',
+  '#fff078',
+  '#fff050',
+] as const;
 
-      void main() {
-        float y = vDir.y;
+export class Sky {
+  readonly mesh: THREE.Mesh;
+  readonly texture: THREE.CanvasTexture;
+  /** Mutable hex strings, parallel to `SKY_STOP_POSITIONS`. */
+  colors: string[];
 
-        vec3 color = mix(uHorizonColor, uMidColor, smoothstep(0.0, 0.32, y));
-        color = mix(color, uTopColor, smoothstep(0.22, 0.88, y));
+  private readonly ctx: CanvasRenderingContext2D;
+  private readonly S = 1024;
 
-        // Warm golden glow near the sun direction at the horizon
-        float horizFade = smoothstep(0.35, -0.08, y);
-        float dirFade   = smoothstep(0.20, 0.85, dot(vDir, uSunDir));
-        vec3 warmColor  = vec3(0.96, 0.64, 0.22);
-        color = mix(color, warmColor, horizFade * dirFade * 0.72);
+  constructor(initialColors?: readonly string[]) {
+    this.colors = initialColors
+      ? [...initialColors]
+      : [...DEFAULT_SKY_COLORS];
 
-        // Bright sun halo
-        float halo = smoothstep(0.55, 0.95, dot(vDir, uSunDir)) * smoothstep(0.55, 0.0, y);
-        color = mix(color, vec3(1.0, 0.88, 0.62), halo * 0.55);
+    const canvas = document.createElement('canvas');
+    canvas.width = this.S;
+    canvas.height = this.S;
+    this.ctx = canvas.getContext('2d')!;
 
-        gl_FragColor = vec4(color, 1.0);
-      }
-    `,
-    side: THREE.BackSide,
-    depthWrite: false,
-  });
+    this.texture = new THREE.CanvasTexture(canvas);
+    this.texture.colorSpace = THREE.SRGBColorSpace;
 
-  const sky = new THREE.Mesh(skyGeo, skyMat);
-  sky.name = 'Sky';
-  sky.renderOrder = -100;
-  scene.add(sky);
+    this.redrawTexture();
+
+    const geo = new THREE.SphereGeometry(400, 32, 32);
+    const mat = new THREE.MeshBasicMaterial({
+      map: this.texture,
+      side: THREE.BackSide,
+      fog: false,
+    });
+
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.name = 'Skydome';
+
+    this.mesh.rotation.x = Math.PI;
+    this.mesh.rotation.z = (3 * Math.PI) / 2;
+  }
+
+  setColorAt(index: number, hex: string): void {
+    if (index < 0 || index >= SKY_STOP_POSITIONS.length) return;
+    this.colors[index] = hex;
+    this.redrawTexture();
+  }
+
+  resetColors(): void {
+    this.colors = [...DEFAULT_SKY_COLORS];
+    this.redrawTexture();
+  }
+
+  private redrawTexture(): void {
+    const { ctx, S } = this;
+    const gradient = ctx.createLinearGradient(0, 0, 0, S);
+
+    for (let i = 0; i < SKY_STOP_POSITIONS.length; i++) {
+      gradient.addColorStop(SKY_STOP_POSITIONS[i], this.colors[i]);
+    }
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, S, S);
+    this.texture.needsUpdate = true;
+  }
 }

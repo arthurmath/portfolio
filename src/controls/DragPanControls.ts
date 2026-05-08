@@ -8,7 +8,10 @@ export interface DragPanOptions {
   maxDistance?: number;
   dampingPan?: number;
   dampingZoom?: number;
+  dampingRotate?: number;
   zoomSpeed?: number;
+  moveSpeed?: number;
+  rotateSpeed?: number;
 }
 
 /**
@@ -36,17 +39,27 @@ export class DragPanControls implements Updatable {
   private distance: number;
   private distanceTarget: number;
 
+  private theta: number;
+  private phi: number;
+  private thetaTarget: number;
+  private phiTarget: number;
+
   private readonly panLimit: number;
   private readonly minDistance: number;
   private readonly maxDistance: number;
   private readonly dampingPan: number;
   private readonly dampingZoom: number;
+  private readonly dampingRotate: number;
   private readonly zoomSpeed: number;
+  private readonly moveSpeed: number;
+  private readonly rotateSpeed: number;
 
   private isDragging = false;
   private pointerId: number | null = null;
   private lastClientX = 0;
   private lastClientY = 0;
+
+  private readonly keys: Record<string, boolean> = {};
 
   private readonly _right = new THREE.Vector3();
   private readonly _forward = new THREE.Vector3();
@@ -69,12 +82,21 @@ export class DragPanControls implements Updatable {
     this.distance = this.initialDistance;
     this.distanceTarget = this.initialDistance;
 
+    // Initialize rotation from camera position
+    this.theta = Math.atan2(this.viewDir.x, this.viewDir.z);
+    this.phi = Math.acos(THREE.MathUtils.clamp(this.viewDir.y, -1, 1));
+    this.thetaTarget = this.theta;
+    this.phiTarget = this.phi;
+
     this.panLimit = options.panLimit ?? 8;
     this.minDistance = options.minDistance ?? Math.max(4, this.initialDistance * 0.4);
     this.maxDistance = options.maxDistance ?? this.initialDistance * 1.8;
     this.dampingPan = options.dampingPan ?? 0.18;
     this.dampingZoom = options.dampingZoom ?? 0.2;
+    this.dampingRotate = options.dampingRotate ?? 0.15;
     this.zoomSpeed = options.zoomSpeed ?? 0.0015;
+    this.moveSpeed = options.moveSpeed ?? 0.2;
+    this.rotateSpeed = options.rotateSpeed ?? 0.005;
 
     camera.lookAt(pivot);
     camera.updateMatrixWorld();
@@ -88,6 +110,8 @@ export class DragPanControls implements Updatable {
     this.domElement.addEventListener('pointerup', this.onPointerUp);
     this.domElement.addEventListener('pointercancel', this.onPointerUp);
     this.domElement.addEventListener('wheel', this.onWheel, { passive: false });
+    window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keyup', this.onKeyUp);
   }
 
   dispose(): void {
@@ -96,6 +120,8 @@ export class DragPanControls implements Updatable {
     this.domElement.removeEventListener('pointerup', this.onPointerUp);
     this.domElement.removeEventListener('pointercancel', this.onPointerUp);
     this.domElement.removeEventListener('wheel', this.onWheel);
+    window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keyup', this.onKeyUp);
   }
 
   /**
@@ -104,15 +130,19 @@ export class DragPanControls implements Updatable {
    * input is seamless.
    */
   syncFromCamera(): void {
-    const distAlongView = new THREE.Vector3()
-      .subVectors(this.camera.position, this.pivot)
-      .dot(this.viewDir);
+    const offset = new THREE.Vector3().subVectors(this.camera.position, this.pivot);
     this.distanceTarget = THREE.MathUtils.clamp(
-      distAlongView,
+      offset.length(),
       this.minDistance,
       this.maxDistance,
     );
     this.distance = this.distanceTarget;
+
+    this.viewDir.copy(offset).normalize();
+    this.thetaTarget = Math.atan2(this.viewDir.x, this.viewDir.z);
+    this.phiTarget = Math.acos(THREE.MathUtils.clamp(this.viewDir.y, -1, 1));
+    this.theta = this.thetaTarget;
+    this.phi = this.phiTarget;
 
     const newPivot = new THREE.Vector3()
       .copy(this.camera.position)
@@ -124,23 +154,45 @@ export class DragPanControls implements Updatable {
     this.applyPosition();
   }
 
-  update(_delta: number, _elapsed: number): void {
+  update(delta: number, _elapsed: number): void {
+    // Keyboard movement
+    if (this.enabled) {
+      const right = this.getCameraRightOnXZ(this._right);
+      const forward = this.getCameraForwardOnXZ(this._forward);
+
+      // moveSpeed is now units per second
+      const speed = this.moveSpeed * delta * 60; // normalized to 60fps for now, or just use delta directly
+
+      if (this.keys['KeyW'] || this.keys['KeyZ']) this.pivotTarget.addScaledVector(forward, speed);
+      if (this.keys['KeyS']) this.pivotTarget.addScaledVector(forward, -speed);
+      if (this.keys['KeyA'] || this.keys['KeyQ']) this.pivotTarget.addScaledVector(right, -speed);
+      if (this.keys['KeyD']) this.pivotTarget.addScaledVector(right, speed);
+
+      this.pivotTarget.x = THREE.MathUtils.clamp(this.pivotTarget.x, -this.panLimit, this.panLimit);
+      this.pivotTarget.z = THREE.MathUtils.clamp(this.pivotTarget.z, -this.panLimit, this.panLimit);
+    }
+
     this.pivot.lerp(this.pivotTarget, this.dampingPan);
     this.distance += (this.distanceTarget - this.distance) * this.dampingZoom;
+
+    this.theta += (this.thetaTarget - this.theta) * this.dampingRotate;
+    this.phi += (this.phiTarget - this.phi) * this.dampingRotate;
+
+    this.viewDir.set(
+      Math.sin(this.theta) * Math.sin(this.phi),
+      Math.cos(this.phi),
+      Math.cos(this.theta) * Math.sin(this.phi),
+    );
+
     this.applyPosition();
   }
 
-  private applyPosition(): void {
+  private readonly applyPosition = (): void => {
     this.camera.position
       .copy(this.pivot)
       .addScaledVector(this.viewDir, this.distance);
-  }
-
-  private worldUnitsPerPixel(): number {
-    const fovRad = (this.camera.fov * Math.PI) / 180;
-    const heightAtDistance = 2 * Math.tan(fovRad / 2) * this.distance;
-    return heightAtDistance / this.domElement.clientHeight;
-  }
+    this.camera.lookAt(this.pivot);
+  };
 
   private getCameraRightOnXZ(out: THREE.Vector3): THREE.Vector3 {
     out.setFromMatrixColumn(this.camera.matrixWorld, 0);
@@ -174,15 +226,20 @@ export class DragPanControls implements Updatable {
     this.lastClientX = e.clientX;
     this.lastClientY = e.clientY;
 
-    const k = this.worldUnitsPerPixel();
-    const right = this.getCameraRightOnXZ(this._right);
-    const forward = this.getCameraForwardOnXZ(this._forward);
+    this.thetaTarget -= dx * this.rotateSpeed;
+    this.phiTarget = THREE.MathUtils.clamp(
+      this.phiTarget - dy * this.rotateSpeed,
+      0.1,
+      Math.PI / 2 - 0.1,
+    );
+  };
 
-    this.pivotTarget.addScaledVector(right, -dx * k);
-    this.pivotTarget.addScaledVector(forward, dy * k);
+  private readonly onKeyDown = (e: KeyboardEvent): void => {
+    this.keys[e.code] = true;
+  };
 
-    this.pivotTarget.x = THREE.MathUtils.clamp(this.pivotTarget.x, -this.panLimit, this.panLimit);
-    this.pivotTarget.z = THREE.MathUtils.clamp(this.pivotTarget.z, -this.panLimit, this.panLimit);
+  private readonly onKeyUp = (e: KeyboardEvent): void => {
+    this.keys[e.code] = false;
   };
 
   private readonly onPointerUp = (e: PointerEvent): void => {

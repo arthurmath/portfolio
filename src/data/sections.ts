@@ -84,4 +84,16 @@ export const sections: Section[] = [
     },
     modelPath: null,
   },
+  {
+    id: 'center_pine',
+    title: 'Pine Tree',
+    position: [0, 0.5, 0],
+    focusPos: [3.85, 4.0, 4.48],
+    color: 0x2d5a27,
+    content: {
+      text: 'A majestic pine tree standing at the heart of the island.',
+    },
+    modelPath: '/models/Pine.glb',
+    isStatic: true,
+  },
 ];

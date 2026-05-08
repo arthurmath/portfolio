@@ -8,7 +8,7 @@ import type { Vec3 } from '../types';
 export const ISLAND_CENTER: Vec3 = [0, 0, 0];
 
 /** Default camera "home" position — a 3/4 view above the island. */
-export const HOME_POS: Vec3 = [12, 11, 14];
+export const HOME_POS: Vec3 = [25, 22, 28];
 
 export function createCamera(): THREE.PerspectiveCamera {
   const camera = new THREE.PerspectiveCamera(

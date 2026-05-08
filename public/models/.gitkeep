@@ -1,2 +1,0 @@
-# Drop GLB files from poly-pizza.com here.
-# Reference them from src/data/sections.ts via `modelPath: '/models/your-file.glb'`.

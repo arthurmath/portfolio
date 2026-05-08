@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { AssetLoader } from '../core/AssetLoader';
 import type { Section, Updatable } from '../types';
 
+import type { Island } from './Island';
+
 /**
  * Builds a clickable marker per section, anchored on the island.
  *
@@ -17,15 +19,19 @@ export class Stops implements Updatable {
   private readonly anchors: THREE.Group[] = [];
   private readonly basePositions: THREE.Vector3[] = [];
 
-  constructor(sections: Section[], assets: AssetLoader) {
+  constructor(sections: Section[], assets: AssetLoader, island: Island) {
     this.group = new THREE.Group();
     this.group.name = 'Stops';
 
     for (const section of sections) {
       const anchor = new THREE.Group();
       anchor.name = `Stop:${section.id}`;
-      anchor.position.set(section.position[0], section.position[1], section.position[2]);
+      
+      const elevation = island.getElevationAt(section.position[0], section.position[2]);
+      anchor.position.set(section.position[0], elevation + 0.2, section.position[2]);
+      
       anchor.userData.sectionId = section.id;
+      anchor.userData.isStatic = !!section.isStatic;
 
       const marker = Stops.makePlaceholder(section.color);
       marker.userData.sectionId = section.id;
@@ -100,6 +106,8 @@ export class Stops implements Updatable {
   update(_delta: number, elapsed: number): void {
     for (let i = 0; i < this.anchors.length; i++) {
       const anchor = this.anchors[i];
+      if (anchor.userData.isStatic) continue;
+
       const base = this.basePositions[i];
       const phase = i * 0.7;
       anchor.position.y = base.y + Math.sin(elapsed * 1.5 + phase) * 0.08;

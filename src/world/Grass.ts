@@ -66,12 +66,11 @@ export class Grass implements Updatable {
        0, BLADE_HEIGHT, 0,
     ]);
     const normals = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]);
-    // Dark at the base (ground-shadow AO), full brightness at the tip.
-    // Multiplied with per-instance green color → natural gradient per blade.
+    // Slight darkening at the base (natural AO), bright at the tip.
     const colors = new Float32Array([
-      0.3, 0.3, 0.3,
-      0.3, 0.3, 0.3,
-      1.0, 1.0, 1.0,
+      0.68, 0.68, 0.68,
+      0.68, 0.68, 0.68,
+      1.00, 1.00, 1.00,
     ]);
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));

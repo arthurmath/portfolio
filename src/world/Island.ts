@@ -1,88 +1,108 @@
 import * as THREE from 'three';
+import { createNoise3D, terrainNoise } from '../core/SimplexNoise';
 
-export const ISLAND_TOP_RADIUS = 10;
-export const ISLAND_TOP_Y = 0.5;
+export const ISLAND_SIZE = 40;
+export const ISLAND_SEGMENTS = 100;
 
-const CLIFF_COLOR = 0xd6a05f;
-const GRASS_COLOR = 0x6dbe45;
-const HILL_COLOR = 0x4ea83a;
+/** Horizontal extent for grass placement (matches terrain mask radius in `getElevationAt`). */
+export const ISLAND_TOP_RADIUS = ISLAND_SIZE * 0.4;
+/** Approximate ground height for instanced props near the island center. */
+export const ISLAND_TOP_Y = 1.2;
+
+const LAND_COLORS = [
+  new THREE.Color(0x3a7d2a),
+  new THREE.Color(0x4a8f3f),
+  new THREE.Color(0x5a9f4a),
+  new THREE.Color(0x5e9a48),
+];
+
+const MOUNTAIN_COLOR = new THREE.Color(0x8b4513); // SaddleBrown for a brown mountain
+const SNOW_COLOR = new THREE.Color(0xe8e8e0);
 
 /**
- * Stylized low-poly island.
- *  - cliff base flared at the bottom (sandy color, flat-shaded)
- *  - top grass disc with mild vertex jitter
- *  - a few small hill mounds (low-poly icosahedrons)
+ * Stylized low-poly island created from a flat plane with noise-based terrain.
  */
 export class Island {
   readonly group: THREE.Group;
+  readonly mesh: THREE.Mesh;
+  private readonly noise: (x: number, y: number, z: number) => number;
+  private readonly mountainNoise: (x: number, y: number, z: number) => number;
 
-  constructor() {
+  constructor(seed: number = 123) {
     this.group = new THREE.Group();
     this.group.name = 'Island';
 
-    const cliffGeo = new THREE.CylinderGeometry(
-      ISLAND_TOP_RADIUS,
-      ISLAND_TOP_RADIUS + 1.6,
-      3.4,
-      14,
-      1,
-      false,
-    );
-    cliffGeo.translate(0, -1.7, 0);
-    const cliffMat = new THREE.MeshLambertMaterial({ color: CLIFF_COLOR, flatShading: true });
-    const cliff = new THREE.Mesh(cliffGeo, cliffMat);
-    cliff.name = 'IslandCliff';
-    this.group.add(cliff);
+    this.noise = createNoise3D(seed);
+    this.mountainNoise = createNoise3D(seed + 1);
 
-    const topGeo = new THREE.CylinderGeometry(
-      ISLAND_TOP_RADIUS,
-      ISLAND_TOP_RADIUS,
-      ISLAND_TOP_Y * 2,
-      16,
-      1,
-      false,
-    );
-    Island.jitterTopVertices(topGeo, ISLAND_TOP_Y * 0.6);
-    topGeo.computeVertexNormals();
-    const topMat = new THREE.MeshLambertMaterial({ color: GRASS_COLOR, flatShading: true });
-    const top = new THREE.Mesh(topGeo, topMat);
-    top.name = 'IslandTop';
-    top.position.y = 0;
-    this.group.add(top);
+    const geo = new THREE.PlaneGeometry(ISLAND_SIZE, ISLAND_SIZE, ISLAND_SEGMENTS, ISLAND_SEGMENTS);
+    geo.rotateX(-Math.PI / 2);
 
-    this.addHills();
-  }
+    const posAttr = geo.attributes.position;
+    const vertexCount = posAttr.count;
+    const colors = new Float32Array(vertexCount * 3);
+    const oceanDepth = new Float32Array(vertexCount);
 
-  private addHills(): void {
-    const hillMat = new THREE.MeshLambertMaterial({ color: HILL_COLOR, flatShading: true });
-    const hills: Array<{ pos: [number, number, number]; r: number; sx: number; sy: number }> = [
-      { pos: [-3.5, ISLAND_TOP_Y, -2.0], r: 2.4, sx: 1.4, sy: 0.7 },
-      { pos: [3.0, ISLAND_TOP_Y, 2.5], r: 1.8, sx: 1.2, sy: 0.6 },
-      { pos: [4.5, ISLAND_TOP_Y, -3.5], r: 1.4, sx: 1.0, sy: 0.5 },
-    ];
-    for (const h of hills) {
-      const geo = new THREE.IcosahedronGeometry(h.r, 0);
-      const mesh = new THREE.Mesh(geo, hillMat);
-      mesh.position.set(h.pos[0], h.pos[1] + h.r * h.sy * 0.3, h.pos[2]);
-      mesh.scale.set(h.sx, h.sy, h.sx);
-      mesh.rotation.y = Math.random() * Math.PI;
-      this.group.add(mesh);
-    }
-  }
+    for (let i = 0; i < vertexCount; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
 
-  private static jitterTopVertices(geo: THREE.BufferGeometry, amount: number): void {
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < pos.count; i++) {
-      const y = pos.getY(i);
-      if (y > 0) {
-        const x = pos.getX(i);
-        const z = pos.getZ(i);
-        const r = Math.sqrt(x * x + z * z);
-        if (r < ISLAND_TOP_RADIUS - 0.2) {
-          pos.setY(i, y + (Math.random() - 0.2) * amount);
+      const elevation = this.getElevationAt(x, z);
+      const isLand = elevation > 0.1;
+      
+      let color: THREE.Color;
+      if (isLand) {
+        if (elevation > 2.5) {
+          color = MOUNTAIN_COLOR.clone().lerp(SNOW_COLOR, (elevation - 2.5) / 1.0);
+        } else if (elevation > 1.2) {
+          color = LAND_COLORS[3].clone().lerp(MOUNTAIN_COLOR, (elevation - 1.2) / 1.3);
+        } else {
+          const t = Math.min(1, elevation / 1.2);
+          const idx = Math.floor(t * (LAND_COLORS.length - 1));
+          const frac = t * (LAND_COLORS.length - 1) - idx;
+          color = LAND_COLORS[idx].clone().lerp(LAND_COLORS[Math.min(idx + 1, LAND_COLORS.length - 1)], frac);
         }
+        oceanDepth[i] = -1; // Land
+      } else {
+        color = new THREE.Color(0x2a8ca0); // Shallow water color
+        oceanDepth[i] = 1.0; 
       }
+
+      posAttr.setY(i, elevation);
+
+      colors[i * 3] = color.r;
+      colors[i * 3 + 1] = color.g;
+      colors[i * 3 + 2] = color.b;
     }
-    pos.needsUpdate = true;
+
+    geo.computeVertexNormals();
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute('oceanDepth', new THREE.BufferAttribute(oceanDepth, 1));
+
+    const mat = new THREE.MeshPhongMaterial({
+      vertexColors: true,
+      flatShading: true,
+      shininess: 0,
+    });
+
+    this.mesh = new THREE.Mesh(geo, mat);
+    this.mesh.receiveShadow = true;
+    this.mesh.castShadow = true;
+    this.group.add(this.mesh);
+  }
+
+  public getElevationAt(x: number, z: number): number {
+    const dist = Math.sqrt(x * x + z * z);
+    const maxDist = ISLAND_SIZE * 0.4;
+    const mask = Math.max(0, 1 - dist / maxDist);
+    const easedMask = Math.pow(mask, 0.5);
+
+    const n = terrainNoise(this.noise, x * 0.1, 0, z * 0.1, 4, 2.0, 0.5, 1.0);
+    const mountainMask = Math.max(0, 1 - dist / (maxDist * 0.6));
+    const m = terrainNoise(this.mountainNoise, x * 0.2, 0, z * 0.2, 3, 2.0, 0.5, 1.0);
+    const mountainHeight = Math.pow(mountainMask, 2.0) * (3.0 + m * 2.0);
+
+    const elevation = (n * 0.5 + 0.5) * easedMask * 1.5 + mountainHeight;
+    return elevation > 0.1 ? elevation : -0.1;
   }
 }

@@ -18,6 +18,8 @@ export interface Section {
   modelPath?: string | null;
   /** Optional uniform scale applied to a loaded GLB. */
   modelScale?: number;
+  /** If true, the marker/model won't bob or rotate. */
+  isStatic?: boolean;
 }
 
 export interface Updatable {
