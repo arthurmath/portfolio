@@ -89,7 +89,7 @@ export class DragPanControls implements Updatable {
     this.phiTarget = this.phi;
 
     this.panLimit = options.panLimit ?? 8;
-    this.minDistance = options.minDistance ?? Math.max(4, this.initialDistance * 0.4);
+    this.minDistance = options.minDistance ?? Math.max(2, this.initialDistance * 0.1);
     this.maxDistance = options.maxDistance ?? this.initialDistance * 1.8;
     this.dampingPan = options.dampingPan ?? 0.18;
     this.dampingZoom = options.dampingZoom ?? 0.2;

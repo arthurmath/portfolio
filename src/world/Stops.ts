@@ -16,7 +16,7 @@ export class Stops implements Updatable {
   readonly group: THREE.Group;
   readonly pickables: THREE.Object3D[] = [];
 
-  private readonly anchors: THREE.Group[] = [];
+  private readonly animatedParts: THREE.Group[] = [];
   private readonly basePositions: THREE.Vector3[] = [];
 
   constructor(sections: Section[], assets: AssetLoader, island: Island) {
@@ -31,19 +31,30 @@ export class Stops implements Updatable {
       anchor.position.set(section.position[0], elevation + 0.2, section.position[2]);
 
       anchor.userData.sectionId = section.id;
-      anchor.userData.isStatic = !!section.isStatic;
 
-      const marker = Stops.makePlaceholder(section.color);
+      // The moving part will contain the gem or the loaded model
+      const movingPart = new THREE.Group();
+      movingPart.name = 'MovingPart';
+      movingPart.userData.isStatic = !!section.isStatic;
+      anchor.add(movingPart);
+
+      const marker = Stops.makeGem(section.color);
       marker.userData.sectionId = section.id;
-      anchor.add(marker);
+      movingPart.add(marker);
+
+      // The base is static and added directly to the anchor, but only for octahedrons (no modelPath)
+      if (!section.modelPath) {
+        const base = Stops.makeBase();
+        anchor.add(base);
+      }
 
       this.group.add(anchor);
-      this.anchors.push(anchor);
-      this.basePositions.push(anchor.position.clone());
+      this.animatedParts.push(movingPart);
+      this.basePositions.push(movingPart.position.clone());
       this.pickables.push(anchor);
 
       if (section.modelPath) {
-        this.loadModel(anchor, marker, section, assets).catch((err) => {
+        this.loadModel(movingPart, marker, section, assets).catch((err) => {
           console.warn(`[Stops] Failed to load ${section.modelPath} for "${section.id}":`, err);
         });
       }
@@ -51,7 +62,7 @@ export class Stops implements Updatable {
   }
 
   private async loadModel(
-    anchor: THREE.Group,
+    parent: THREE.Group,
     placeholder: THREE.Object3D,
     section: Section,
     assets: AssetLoader,
@@ -65,7 +76,7 @@ export class Stops implements Updatable {
     model.traverse((child) => {
       child.userData.sectionId = section.id;
     });
-    anchor.remove(placeholder);
+    parent.remove(placeholder);
     placeholder.traverse((c) => {
       const mesh = c as THREE.Mesh;
       if (mesh.isMesh) {
@@ -75,13 +86,10 @@ export class Stops implements Updatable {
         else m.dispose();
       }
     });
-    anchor.add(model);
+    parent.add(model);
   }
 
-  private static makePlaceholder(color: number): THREE.Object3D {
-    const group = new THREE.Group();
-    group.name = 'StopMarker';
-
+  private static makeGem(color: number): THREE.Mesh {
     const gemGeo = new THREE.OctahedronGeometry(0.55, 0);
     const gemMat = new THREE.MeshLambertMaterial({
       color,
@@ -92,26 +100,28 @@ export class Stops implements Updatable {
     const gem = new THREE.Mesh(gemGeo, gemMat);
     gem.position.y = 0.9;
     gem.scale.set(1.1, 1.4, 1.1);
-    group.add(gem);
+    return gem;
+  }
 
+  private static makeBase(): THREE.Mesh {
     const baseGeo = new THREE.CylinderGeometry(0.35, 0.45, 0.25, 8);
     const baseMat = new THREE.MeshLambertMaterial({ color: 0xf2efe5, flatShading: true });
     const base = new THREE.Mesh(baseGeo, baseMat);
     base.position.y = 0.12;
-    group.add(base);
-
-    return group;
+    const a = 1.5;
+    base.scale.set(a, a, a);
+    return base;
   }
 
   update(_delta: number, elapsed: number): void {
-    for (let i = 0; i < this.anchors.length; i++) {
-      const anchor = this.anchors[i];
-      if (anchor.userData.isStatic) continue;
+    for (let i = 0; i < this.animatedParts.length; i++) {
+      const part = this.animatedParts[i];
+      if (part.userData.isStatic) continue;
 
-      const base = this.basePositions[i];
+      const basePos = this.basePositions[i];
       const phase = i * 0.7;
-      anchor.position.y = base.y + Math.sin(elapsed * 1.5 + phase) * 0.08;
-      anchor.rotation.y += 0.6 * (1 / 60);
+      part.position.y = basePos.y + Math.sin(elapsed * 1.5 + phase) * 0.08;
+      part.rotation.y += 0.6 * (1 / 60);
     }
   }
 }
