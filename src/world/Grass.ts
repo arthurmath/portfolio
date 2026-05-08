@@ -1,11 +1,16 @@
 import * as THREE from 'three';
-import { ISLAND_TOP_RADIUS, ISLAND_TOP_Y } from './Island';
+import { ISLAND_TOP_RADIUS } from './Island';
+import type { Island } from './Island';
 import type { Updatable } from '../types';
 
 const BLADE_COUNT = 16000;
 const BLADE_HEIGHT = 1.0;
 const BLADE_HALF_WIDTH = 0.04;
 const PLACE_RADIUS = ISLAND_TOP_RADIUS - 0.3;
+
+/** Elevation range that counts as "green terrain" — below this is beach, above is mountain. */
+const GRASS_MIN_ELEV = 0.45;
+const GRASS_MAX_ELEV = 1.2;
 
 const GRASS_BASE = new THREE.Color(0x60c824);
 const GRASS_TIP = new THREE.Color(0xb4f040);
@@ -18,7 +23,7 @@ export class Grass implements Updatable {
   readonly mesh: THREE.InstancedMesh;
   private readonly uniforms: { uTime: { value: number } };
 
-  constructor() {
+  constructor(island: Island) {
     const geo = Grass.makeBladeGeometry();
 
     const mat = new THREE.MeshBasicMaterial({
@@ -55,7 +60,7 @@ export class Grass implements Updatable {
     this.mesh = new THREE.InstancedMesh(geo, mat, BLADE_COUNT);
     this.mesh.name = 'Grass';
     this.mesh.frustumCulled = false;
-    this.populate();
+    this.populate(island);
   }
 
   private static makeBladeGeometry(): THREE.BufferGeometry {
@@ -78,25 +83,44 @@ export class Grass implements Updatable {
     return geo;
   }
 
-  private populate(): void {
+  private populate(island: Island): void {
     const dummy = new THREE.Object3D();
     const tmpColor = new THREE.Color();
 
-    for (let i = 0; i < BLADE_COUNT; i++) {
+    let placed = 0;
+    let attempts = 0;
+    const maxAttempts = BLADE_COUNT * 8;
+
+    while (placed < BLADE_COUNT && attempts < maxAttempts) {
+      attempts++;
       const r = Math.sqrt(Math.random()) * PLACE_RADIUS;
       const theta = Math.random() * Math.PI * 2;
       const x = Math.cos(theta) * r;
       const z = Math.sin(theta) * r;
+      const y = island.getElevationAt(x, z);
 
-      dummy.position.set(x, ISLAND_TOP_Y, z);
+      if (y < GRASS_MIN_ELEV || y > GRASS_MAX_ELEV) continue;
+
+      dummy.position.set(x, y, z);
       dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
       const s = 0.7 + Math.random() * 0.7;
       dummy.scale.set(s, s, s);
       dummy.updateMatrix();
-      this.mesh.setMatrixAt(i, dummy.matrix);
+      this.mesh.setMatrixAt(placed, dummy.matrix);
 
       tmpColor.copy(GRASS_BASE).lerp(GRASS_TIP, Math.random() * 0.75);
-      this.mesh.setColorAt(i, tmpColor);
+      this.mesh.setColorAt(placed, tmpColor);
+      placed++;
+    }
+
+    // Hide any unplaced blade slots
+    if (placed < BLADE_COUNT) {
+      dummy.position.set(0, -999, 0);
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      for (let i = placed; i < BLADE_COUNT; i++) {
+        this.mesh.setMatrixAt(i, dummy.matrix);
+      }
     }
 
     this.mesh.instanceMatrix.needsUpdate = true;

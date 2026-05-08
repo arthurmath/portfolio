@@ -4,12 +4,13 @@ import gsap from 'gsap';
 import { createRenderer, attachResizeHandler } from './core/Renderer';
 import { createCamera, ISLAND_CENTER, HOME_POS } from './core/Camera';
 import { Loop } from './core/Loop';
-import { AssetLoader } from './core/AssetLoader';
+import { AssetLoader } from './utils/AssetLoader';
 
 import { Sky } from './world/Sky';
 import { createLights } from './world/Lights';
 import { Island } from './world/Island';
 import { Water } from './world/Water';
+import { Grass } from './world/Grass';
 import { Stops } from './world/Stops';
 
 import { DragPanControls } from './controls/DragPanControls';
@@ -55,6 +56,9 @@ export class App {
     const island = new Island();
     this.scene.add(island.group);
 
+    const grass = new Grass(island);
+    this.scene.add(grass.mesh);
+
     this.water = new Water();
     this.scene.add(this.water.mesh);
 
@@ -75,6 +79,7 @@ export class App {
 
     this.loop.add(this.controls);
     this.loop.add(this.water);
+    this.loop.add(grass);
     this.loop.add(this.stops);
     this.loop.setRenderFn(() => this.renderer.render(this.scene, this.camera));
 

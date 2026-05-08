@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createNoise3D, terrainNoise } from '../core/SimplexNoise';
+import { createNoise3D, terrainNoise } from '../utils/SimplexNoise';
 
 export const ISLAND_SIZE = 40;
 export const ISLAND_SEGMENTS = 100;
@@ -16,8 +16,13 @@ const LAND_COLORS = [
   new THREE.Color(0x5e9a48),
 ];
 
-const MOUNTAIN_COLOR = new THREE.Color(0x8b4513); // SaddleBrown for a brown mountain
+const MOUNTAIN_COLOR = new THREE.Color(0x8b4513);
 const SNOW_COLOR = new THREE.Color(0xe8e8e0);
+const BEACH_COLOR = new THREE.Color(0xd9c080);
+const BEACH_WET_COLOR = new THREE.Color(0xb8a060);
+
+/** Elevation below which land is beach/sand instead of grass. Must match GRASS_MIN_ELEV in Grass.ts. */
+export const BEACH_HIGH = 0.45;
 
 /**
  * Stylized low-poly island created from a flat plane with noise-based terrain.
@@ -49,23 +54,27 @@ export class Island {
 
       const elevation = this.getElevationAt(x, z);
       const isLand = elevation > 0.1;
-      
+
       let color: THREE.Color;
       if (isLand) {
         if (elevation > 2.5) {
           color = MOUNTAIN_COLOR.clone().lerp(SNOW_COLOR, (elevation - 2.5) / 1.0);
         } else if (elevation > 1.2) {
           color = LAND_COLORS[3].clone().lerp(MOUNTAIN_COLOR, (elevation - 1.2) / 1.3);
-        } else {
-          const t = Math.min(1, elevation / 1.2);
+        } else if (elevation > BEACH_HIGH) {
+          const t = Math.min(1, (elevation - BEACH_HIGH) / (1.2 - BEACH_HIGH));
           const idx = Math.floor(t * (LAND_COLORS.length - 1));
           const frac = t * (LAND_COLORS.length - 1) - idx;
           color = LAND_COLORS[idx].clone().lerp(LAND_COLORS[Math.min(idx + 1, LAND_COLORS.length - 1)], frac);
+        } else {
+          // Beach/sand strip near water — wet sand at the shore, dry sand further up
+          const t = (elevation - 0.1) / (BEACH_HIGH - 0.1);
+          color = BEACH_WET_COLOR.clone().lerp(BEACH_COLOR, t);
         }
-        oceanDepth[i] = -1; // Land
+        oceanDepth[i] = -1;
       } else {
-        color = new THREE.Color(0x2a8ca0); // Shallow water color
-        oceanDepth[i] = 1.0; 
+        color = new THREE.Color(0x2a8ca0);
+        oceanDepth[i] = 1.0;
       }
 
       posAttr.setY(i, elevation);

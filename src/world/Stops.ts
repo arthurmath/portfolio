@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { AssetLoader } from '../core/AssetLoader';
+import type { AssetLoader } from '../utils/AssetLoader';
 import type { Section, Updatable } from '../types';
 
 import type { Island } from './Island';
@@ -26,10 +26,10 @@ export class Stops implements Updatable {
     for (const section of sections) {
       const anchor = new THREE.Group();
       anchor.name = `Stop:${section.id}`;
-      
+
       const elevation = island.getElevationAt(section.position[0], section.position[2]);
       anchor.position.set(section.position[0], elevation + 0.2, section.position[2]);
-      
+
       anchor.userData.sectionId = section.id;
       anchor.userData.isStatic = !!section.isStatic;
 
