@@ -4,15 +4,29 @@ const SKY_STOP_POSITIONS = [
   0.0, 0.12, 0.26, 0.4, 0.52, 0.62, 0.72, 0.78, 0.84, 0.91, 1.0,
 ] as const;
 
+// const SKY_COLORS = [
+//   '#1a4a82',
+//   '#1e5c90',
+//   '#2a8cb4',
+//   '#40c8dc',
+//   '#60d8e8',
+//   '#80e8f4',
+//   '#80e8f4',
+//   '#80e8f4',
+//   '#f2eca8',
+//   '#fff078',
+//   '#fff050',
+// ] as const;
+
 const SKY_COLORS = [
   '#1a4a82',
   '#1e5c90',
-  '#2a8cb4',
-  '#40c8dc',
+  '#1e5c90',
+  '#1e5c90',
   '#60d8e8',
   '#80e8f4',
-  '#80e8f4',
-  '#80e8f4',
+  '#b8f4f0',
+  '#e0f0d0',
   '#f2eca8',
   '#fff078',
   '#fff050',
@@ -51,6 +65,6 @@ export class Sky {
     this.mesh.name = 'Skydome';
 
     this.mesh.rotation.x = Math.PI;
-    this.mesh.rotation.z = (3 * Math.PI) / 2;
+    this.mesh.rotation.z = Math.PI;
   }
 }

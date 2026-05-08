@@ -46,6 +46,7 @@ export class ObjectPlacer {
 
   /** Ghost preview mesh shown while dragging. */
   private ghost: THREE.Object3D | null = null;
+  private ghostLoadingPath: string | null = null;
 
   private readonly _onPointerDown: (e: PointerEvent) => void;
   private readonly _onPointerMove: (e: PointerEvent) => void;
@@ -307,16 +308,31 @@ export class ObjectPlacer {
   }
 
   private async updateGhost(pt: THREE.Vector3): Promise<void> {
-    if (!this.ghost) {
+    const path = this.selectedModelPath;
+    if (!this.ghost && this.ghostLoadingPath !== path) {
+      this.ghostLoadingPath = path;
       try {
-        this.ghost = await this.assets.loadModel(this.selectedModelPath);
+        const loaded = await this.assets.loadModel(path);
+        // Discard if state changed while loading
+        if (!this.placing || this.selectedModelPath !== path) return;
+        
         const mat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.5, wireframe: true });
-        this.ghost.traverse((c) => { if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).material = mat; });
+        loaded.traverse((c) => { if ((c as THREE.Mesh).isMesh) (c as THREE.Mesh).material = mat; });
+        this.ghost = loaded;
         this.scene.add(this.ghost);
-      } catch { return; }
+      } catch {
+        return;
+      } finally {
+        if (this.ghostLoadingPath === path) {
+          this.ghostLoadingPath = null;
+        }
+      }
     }
-    this.ghost.position.set(pt.x, pt.y + this.selectedHeightOffset, pt.z);
-    this.ghost.scale.setScalar(this.selectedScale);
+    
+    if (this.ghost) {
+      this.ghost.position.set(pt.x, pt.y + this.selectedHeightOffset, pt.z);
+      this.ghost.scale.setScalar(this.selectedScale);
+    }
   }
 
   private removeGhost(): void {

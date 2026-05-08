@@ -52,6 +52,8 @@ export class EditorApp {
     this.camera = createCamera();
     this.renderer = createRenderer(canvas);
 
+    this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
+
     const sky = new Sky();
     this.scene.add(sky.mesh);
     for (const light of createLights()) this.scene.add(light);

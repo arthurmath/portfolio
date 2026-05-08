@@ -12,6 +12,7 @@ import { Island } from './world/Island';
 import { Water } from './world/Water';
 import { Grass } from './world/Grass';
 import { Stops } from './world/Stops';
+import { WorldObjects } from './world/WorldObjects';
 
 import { DragPanControls } from './controls/DragPanControls';
 import { Picker } from './controls/Picker';
@@ -49,6 +50,8 @@ export class App {
     this.renderer = createRenderer(canvas);
     this.homePos = new THREE.Vector3(HOME_POS[0], HOME_POS[1], HOME_POS[2]);
 
+    this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
+
     const sky = new Sky();
     this.scene.add(sky.mesh);
 
@@ -65,6 +68,9 @@ export class App {
 
     this.water = new Water();
     this.scene.add(this.water.mesh);
+
+    const worldObjects = new WorldObjects(terrainData.objects, this.assets);
+    this.scene.add(worldObjects.group);
 
     this.stops = new Stops(stops, this.assets, island);
     this.scene.add(this.stops.group);
