@@ -22,7 +22,7 @@ const BEACH_COLOR = new THREE.Color(0xd9c080);
 const BEACH_WET_COLOR = new THREE.Color(0xb8a060);
 
 /** Elevation below which land is beach/sand instead of grass. Must match GRASS_MIN_ELEV in Grass.ts. */
-export const BEACH_HIGH = 0.45;
+export const BEACH_HIGH = 0.4;
 
 /**
  * Stylized low-poly island created from a flat plane with noise-based terrain.
