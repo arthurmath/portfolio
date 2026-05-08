@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import GUI from 'lil-gui';
 
 import { createRenderer, attachResizeHandler } from './core/Renderer';
 import { createCamera, ISLAND_CENTER, HOME_POS } from './core/Camera';
 import { Loop } from './core/Loop';
 import { AssetLoader } from './core/AssetLoader';
 
-import { Sky, SKY_STOP_POSITIONS } from './world/Sky';
+import { Sky } from './world/Sky';
 import { createLights } from './world/Lights';
 import { Island } from './world/Island';
 import { Water } from './world/Water';
@@ -40,8 +39,7 @@ export class App {
 
   private readonly homePos: THREE.Vector3;
   private flying = false;
-  private detachResize: () => void = () => {};
-  private readonly gui: GUI;
+  private detachResize: () => void = () => { };
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -51,34 +49,6 @@ export class App {
 
     const sky = new Sky();
     this.scene.add(sky.mesh);
-
-    const skyParams: Record<string, string> = {};
-    for (let i = 0; i < SKY_STOP_POSITIONS.length; i++) {
-      skyParams[`c${i}`] = sky.colors[i]!;
-    }
-
-    this.gui = new GUI({ title: 'Scene' });
-    const skyFolder = this.gui.addFolder('Sky gradient');
-    for (let i = 0; i < SKY_STOP_POSITIONS.length; i++) {
-      const pos = SKY_STOP_POSITIONS[i];
-      const key = `c${i}`;
-      skyFolder
-        .addColor(skyParams, key)
-        .name(`stop ${pos}`)
-        .onChange((value: string) => sky.setColorAt(i, value));
-    }
-    skyFolder.add(
-      {
-        reset: () => {
-          sky.resetColors();
-          for (let j = 0; j < SKY_STOP_POSITIONS.length; j++) {
-            skyParams[`c${j}`] = sky.colors[j]!;
-          }
-          skyFolder.controllersRecursive().forEach((c) => c.updateDisplay());
-        },
-      },
-      'reset',
-    );
 
     for (const light of createLights()) this.scene.add(light);
 
@@ -120,7 +90,6 @@ export class App {
     this.controls.dispose();
     this.picker.dispose();
     this.popup.dispose();
-    this.gui.destroy();
     this.detachResize();
     gsap.killTweensOf(this.camera.position);
     this.renderer.dispose();
