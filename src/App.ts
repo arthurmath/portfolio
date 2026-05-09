@@ -50,12 +50,14 @@ export class App {
     this.renderer = createRenderer(canvas);
     this.homePos = new THREE.Vector3(HOME_POS[0], HOME_POS[1], HOME_POS[2]);
 
-    this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
+    // this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
 
     new HDRLoader().load('/images/background.hdr', (texture) => {
       texture.mapping = THREE.EquirectangularReflectionMapping;
       this.scene.background = texture;
       this.scene.environment = texture;
+      this.scene.backgroundIntensity = 0.1;
+      this.water.setEnvironmentMap(texture);
     });
 
     for (const light of createLights()) this.scene.add(light);
