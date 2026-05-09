@@ -8,7 +8,7 @@ const WATER_SEGMENTS = 400;
 
 interface WaterOptions {
   resolution?: number;
-  environmentMap?: THREE.Texture | null;
+  environmentMap?: THREE.CubeTexture | null;
 }
 
 export class Water implements Updatable {
@@ -57,7 +57,7 @@ export class Water implements Updatable {
     this.mesh.renderOrder = -1;
   }
 
-  setEnvironmentMap(map: THREE.Texture | null): void {
+  setEnvironmentMap(map: THREE.CubeTexture | null): void {
     this.mat.uniforms.uEnvironmentMap.value = map;
   }
 

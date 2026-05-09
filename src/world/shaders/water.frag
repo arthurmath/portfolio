@@ -18,23 +18,14 @@ uniform float uRadius;
 varying vec3 vNormal;
 varying vec3 vWorldPosition;
 
-uniform sampler2D uEnvironmentMap;
-
-#define PI 3.14159265359
+uniform samplerCube uEnvironmentMap;
 
 void main() {
   // Calculate vector from camera to the vertex
   vec3 viewDirection = normalize(vWorldPosition - cameraPosition);
   vec3 reflectedDirection = reflect(viewDirection, vNormal);
 
-  // Spherical UV mapping of the reflected direction into the sky texture,
-  // with the same non-linear remap applied to the sky dome geometry:
-  // v' = v + v² × 1.4  so the horizon maps to texture v≈0.85 (gradient)
-  // and clouds appear at moderate angles above the horizon.
-  float u = 0.5 + atan(reflectedDirection.z, reflectedDirection.x) / (2.0 * PI);
-  float v = 0.5 - asin(clamp(reflectedDirection.y, -1.0, 1.0)) / PI;
-  v = clamp(v + v * v * 1.4, 0.0, 1.0);
-  vec4 reflectionColor = texture2D(uEnvironmentMap, vec2(u, v));
+  vec4 reflectionColor = textureCube(uEnvironmentMap, reflectedDirection);
 
   // Calculate fresnel effect
   float fresnel = uFresnelScale * pow(1.0 - clamp(dot(viewDirection, vNormal), 0.0, 1.0), uFresnelPower);

@@ -61,9 +61,9 @@ export class App {
     //   this.water.setEnvironmentMap(texture);
     // });
 
-    const sky = new Sky(this.camera);
-    this.scene.add(sky.mesh);
-    this.loop.add(sky);
+    const sky = new Sky(this.camera, this.scene);
+    // this.scene.add(sky.mesh);  // not needed — scene.background handles the sky
+    // this.loop.add(sky);        // not needed — sky no longer needs per-frame updates
 
     for (const light of createLights()) this.scene.add(light);
 
@@ -77,7 +77,7 @@ export class App {
     this.scene.add(grass.mesh);
 
     this.water = new Water();
-    this.water.setEnvironmentMap(sky.texture);
+    this.water.setEnvironmentMap(sky.environmentMap);
     this.scene.add(this.water.mesh);
 
     const worldObjects = new WorldObjects(terrainData.objects, this.assets);
