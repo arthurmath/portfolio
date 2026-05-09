@@ -5,9 +5,9 @@ export const stops: Section[] = [
     "id": "formation",
     "title": "Formation",
     "position": [
-      -5.5,
+      -4.720738178183911,
       0.6,
-      -3.5
+      -6.2967779476212655
     ],
     "focusPos": [
       -1.65,
@@ -43,9 +43,9 @@ export const stops: Section[] = [
     "id": "dev_projects",
     "title": "Dev Projects",
     "position": [
-      4.5,
+      6.046924539011563,
       0.6,
-      3.5
+      5.570785580034618
     ],
     "focusPos": [
       8.35,
@@ -62,9 +62,9 @@ export const stops: Section[] = [
     "id": "skills",
     "title": "Skills",
     "position": [
-      6,
+      8.345486995526127,
       0.6,
-      -2.5
+      -4.243879380765844
     ],
     "focusPos": [
       9.85,
@@ -81,9 +81,9 @@ export const stops: Section[] = [
     "id": "other_projects",
     "title": "Other Projects",
     "position": [
-      -2.4104081990145563,
+      0.5076374378438686,
       0.6,
-      -8.292062979959638
+      -9.376048467322722
     ],
     "focusPos": [
       5.35,
@@ -100,9 +100,9 @@ export const stops: Section[] = [
     "id": "hobbies",
     "title": "Hobbies",
     "position": [
-      14.15190815501592,
+      -6.827224651377101,
       0.6,
-      -1.8749903678357143
+      5.549747555924463
     ],
     "focusPos": [
       -0.65,

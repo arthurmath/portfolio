@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 import { createRenderer, attachResizeHandler } from './core/Renderer';
 import { createCamera, ISLAND_CENTER, HOME_POS } from './core/Camera';
 import { Loop } from './core/Loop';
 import { AssetLoader } from './utils/AssetLoader';
 
-import { Sky } from './world/Sky';
 import { createLights } from './world/Lights';
 import { Island } from './world/Island';
 import { Water } from './world/Water';
@@ -52,8 +52,11 @@ export class App {
 
     this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
 
-    const sky = new Sky();
-    this.scene.add(sky.mesh);
+    new HDRLoader().load('/images/background.hdr', (texture) => {
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      this.scene.background = texture;
+      this.scene.environment = texture;
+    });
 
     for (const light of createLights()) this.scene.add(light);
 

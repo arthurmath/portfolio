@@ -1,11 +1,11 @@
 import * as THREE from 'three';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 import { createRenderer, attachResizeHandler } from '../core/Renderer';
 import { createCamera, ISLAND_CENTER } from '../core/Camera';
 import { Loop } from '../core/Loop';
 import { AssetLoader } from '../utils/AssetLoader';
 
-import { Sky } from '../world/Sky';
 import { createLights } from '../world/Lights';
 import { Island } from '../world/Island';
 import { Water } from '../world/Water';
@@ -45,7 +45,7 @@ export class EditorApp {
   private _mode: EditorMode = 'view';
   onModeChange?: (mode: EditorMode) => void;
 
-  private detachResize: () => void = () => {};
+  private detachResize: () => void = () => { };
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
@@ -54,8 +54,12 @@ export class EditorApp {
 
     this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
 
-    const sky = new Sky();
-    this.scene.add(sky.mesh);
+    new HDRLoader().load('/images/background.hdr', (texture) => {
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      this.scene.background = texture;
+      this.scene.environment = texture;
+    });
+
     for (const light of createLights()) this.scene.add(light);
 
     this.island = new Island(
@@ -124,9 +128,9 @@ export class EditorApp {
     this.controls.rotateButton = mode === 'view' ? 0 : 2;
 
     switch (mode) {
-      case 'sculpt':  this.brush.setActive(true);   break;
-      case 'objects': this.placer.setActive(true);   break;
-      case 'stops':   this.stopper.setActive(true);  break;
+      case 'sculpt': this.brush.setActive(true); break;
+      case 'objects': this.placer.setActive(true); break;
+      case 'stops': this.stopper.setActive(true); break;
     }
 
     this.onModeChange?.(mode);
