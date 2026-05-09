@@ -1,60 +1,29 @@
 import * as THREE from 'three';
+import type { Updatable } from '../types';
 
-const SKY_STOP_POSITIONS = [
-  0.0, 0.12, 0.26, 0.4, 0.52, 0.62, 0.72, 0.78, 0.84, 0.91, 1.0,
-] as const;
-
-// const SKY_COLORS = [
-//   '#1a4a82',
-//   '#1e5c90',
-//   '#2a8cb4',
-//   '#40c8dc',
-//   '#60d8e8',
-//   '#80e8f4',
-//   '#80e8f4',
-//   '#80e8f4',
-//   '#f2eca8',
-//   '#fff078',
-//   '#fff050',
-// ] as const;
-
-const SKY_COLORS = [
-  '#1a4a82',
-  '#1e5c90',
-  '#1e5c90',
-  '#1e5c90',
-  '#60d8e8',
-  '#80e8f4',
-  '#b8f4f0',
-  '#e0f0d0',
-  '#f2eca8',
-  '#fff078',
-  '#fff050',
-] as const;
-
-export class Sky {
+export class Sky implements Updatable {
   readonly mesh: THREE.Mesh;
-  readonly texture: THREE.CanvasTexture;
+  readonly texture: THREE.Texture;
+  private readonly camera: THREE.Camera;
 
-  constructor() {
-    const S = 1024;
-    const canvas = document.createElement('canvas');
-    canvas.width = S;
-    canvas.height = S;
-    const ctx = canvas.getContext('2d')!;
+  constructor(camera: THREE.Camera) {
+    this.camera = camera;
 
-    const gradient = ctx.createLinearGradient(0, 0, 0, S);
-    for (let i = 0; i < SKY_STOP_POSITIONS.length; i++) {
-      gradient.addColorStop(SKY_STOP_POSITIONS[i], SKY_COLORS[i]);
-    }
-
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, S, S);
-
-    this.texture = new THREE.CanvasTexture(canvas);
+    this.texture = new THREE.TextureLoader().load('/images/sky.png');
     this.texture.colorSpace = THREE.SRGBColorSpace;
 
-    const geo = new THREE.SphereGeometry(400, 32, 32);
+    const geo = new THREE.SphereGeometry(400, 32, 16);
+
+    // Non-linear vertical UV remap: v' = v + v² × 1.4
+    // This maps the equator (v=0.5) to texture v≈0.85 (horizon gradient)
+    // while keeping clouds visible at moderate angles above the horizon.
+    const uvs = geo.attributes.uv;
+    for (let i = 0; i < uvs.count; i++) {
+      const v = uvs.getY(i);
+      uvs.setY(i, Math.min(v + v * v * 1.4, 1.0));
+    }
+    uvs.needsUpdate = true;
+
     const mat = new THREE.MeshBasicMaterial({
       map: this.texture,
       side: THREE.BackSide,
@@ -64,7 +33,27 @@ export class Sky {
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.name = 'Skydome';
 
-    this.mesh.rotation.x = Math.PI;
-    this.mesh.rotation.z = Math.PI;
+
+
+    // Environment map
+    const cubeTextureLoader = new THREE.CubeTextureLoader();
+    cubeTextureLoader.setPath('/');
+    const environmentMap = cubeTextureLoader.load([
+      '/images/sky.png', // positive x
+      '/images/sky.png', // negative x
+      '/images/sky.png', // positive y
+      '/images/sky.png', // negative y
+      '/images/sky.png', // positive z
+      '/images/sky.png'  // negative z
+    ]);
+
+    scene.background = environmentMap;
+    scene.environment = environmentMap;
+
+  }
+
+  update(_delta: number, _elapsed: number): void {
+    this.mesh.position.copy(this.camera.position);
   }
 }
+

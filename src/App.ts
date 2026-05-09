@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+// import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 import { createRenderer, attachResizeHandler } from './core/Renderer';
 import { createCamera, ISLAND_CENTER, HOME_POS } from './core/Camera';
@@ -8,6 +8,7 @@ import { Loop } from './core/Loop';
 import { AssetLoader } from './utils/AssetLoader';
 
 import { createLights } from './world/Lights';
+import { Sky } from './world/Sky';
 import { Island } from './world/Island';
 import { Water } from './world/Water';
 import { Grass } from './world/Grass';
@@ -52,13 +53,17 @@ export class App {
 
     // this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
 
-    new HDRLoader().load('/images/background.hdr', (texture) => {
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-      this.scene.background = texture;
-      this.scene.environment = texture;
-      this.scene.backgroundIntensity = 0.1;
-      this.water.setEnvironmentMap(texture);
-    });
+    // new HDRLoader().load('/images/background.hdr', (texture) => {
+    //   texture.mapping = THREE.EquirectangularReflectionMapping;
+    //   this.scene.background = texture;
+    //   this.scene.environment = texture;
+    //   this.scene.backgroundIntensity = 0.1;
+    //   this.water.setEnvironmentMap(texture);
+    // });
+
+    const sky = new Sky(this.camera);
+    this.scene.add(sky.mesh);
+    this.loop.add(sky);
 
     for (const light of createLights()) this.scene.add(light);
 
@@ -72,6 +77,7 @@ export class App {
     this.scene.add(grass.mesh);
 
     this.water = new Water();
+    this.water.setEnvironmentMap(sky.texture);
     this.scene.add(this.water.mesh);
 
     const worldObjects = new WorldObjects(terrainData.objects, this.assets);

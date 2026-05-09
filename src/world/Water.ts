@@ -4,11 +4,11 @@ import waterVertexShader from './shaders/water.vert?raw';
 import waterFragmentShader from './shaders/water.frag?raw';
 
 const WATER_SIZE = 100;
-const WATER_SEGMENTS = 300;
+const WATER_SEGMENTS = 400;
 
 interface WaterOptions {
   resolution?: number;
-  environmentMap?: THREE.CubeTexture | THREE.Texture | null;
+  environmentMap?: THREE.Texture | null;
 }
 
 export class Water implements Updatable {
@@ -38,6 +38,7 @@ export class Water implements Updatable {
         uTroughTransition: { value: 0.15 },
         uFresnelScale: { value: 0.8 },
         uFresnelPower: { value: 0.5 },
+        uRadius: { value: WATER_SIZE / 2 },
       },
       transparent: true,
       depthWrite: false,
@@ -51,9 +52,12 @@ export class Water implements Updatable {
     this.mesh = new THREE.Mesh(geo, this.mat);
     this.mesh.name = 'Water';
     this.mesh.position.y = 0;
+    // Render before all other transparent objects (leaves, gems…) so they
+    // always composite on top regardless of camera-distance sort order.
+    this.mesh.renderOrder = -1;
   }
 
-  setEnvironmentMap(map: THREE.CubeTexture | THREE.Texture | null): void {
+  setEnvironmentMap(map: THREE.Texture | null): void {
     this.mat.uniforms.uEnvironmentMap.value = map;
   }
 
