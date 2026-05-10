@@ -2476,6 +2476,54 @@ export const terrainData: TerrainData = {
     "heightOffset": 0
   },
   {
+    "id": "obj_17",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      5.731105713727029,
+      0.6420342748944989,
+      8.724475411048687
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_18",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      4.224151834205477,
+      0.6695469702275911,
+      -9.5844738531014
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_19",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      8.962982227199701,
+      0.6270466570294904,
+      -8.040306545598895
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_20",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      6.770200706701326,
+      0.9790108762924135,
+      -8.25627503090993
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
     "id": "obj_9",
     "modelPath": "/models/Tree.glb",
     "position": [
@@ -2572,54 +2620,6 @@ export const terrainData: TerrainData = {
     "heightOffset": 0
   },
   {
-    "id": "obj_17",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      5.731105713727029,
-      0.6420342748944989,
-      8.724475411048687
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_18",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      4.224151834205477,
-      0.6695469702275911,
-      -9.5844738531014
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_19",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      8.962982227199701,
-      0.6270466570294904,
-      -8.040306545598895
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_20",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      6.770200706701326,
-      0.9790108762924135,
-      -8.25627503090993
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
     "id": "obj_21",
     "modelPath": "/models/maya.glb",
     "position": [
@@ -2633,16 +2633,16 @@ export const terrainData: TerrainData = {
   }
 ],
   water: {
-  "resolution": 300,
+  "resolution": 426,
   "opacity": 1,
-  "wavesAmplitude": 0.07,
-  "wavesFrequency": 0.28,
-  "wavesPersistence": 0,
-  "wavesLacunarity": 5,
-  "wavesIterations": 8,
-  "wavesSpeed": 0.5,
-  "troughColor": "#47bfff",
-  "surfaceColor": "#86d0fe",
+  "wavesAmplitude": 0.078,
+  "wavesFrequency": 0.35,
+  "wavesPersistence": 0.13,
+  "wavesLacunarity": 1.08,
+  "wavesIterations": 2,
+  "wavesSpeed": 0.21,
+  "troughColor": "#fafafa",
+  "surfaceColor": "#c7d8ff",
   "peakColor": "#bbd8e0",
   "peakThreshold": 0.08,
   "troughThreshold": -0.01,

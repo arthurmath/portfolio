@@ -151,10 +151,10 @@ focusPos = markerPosition + viewDir * 7
 
 # Todo :
 
-ajouter dans editor les parametres de water, les enregistrer dans un fichier ts dans /data
 keep droplets from skies
 add a big water bubble somewhere (see youtube tuto)
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
+
 
 
 constructor ? readonly ? private ? implements ?
@@ -173,6 +173,5 @@ Hobbies : trumpet, travels, skateboard, football
 
 Make sections text appear on apple like glass rounded panels
 
-bug : après avoir cliqué sur un stop et fermé la popup, la camera revient à son point de départ
 
 

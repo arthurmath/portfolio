@@ -3,7 +3,7 @@ import gsap from 'gsap';
 // import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 import { createRenderer, attachResizeHandler } from './core/Renderer';
-import { createCamera, ISLAND_CENTER, HOME_POS } from './core/Camera';
+import { createCamera, ISLAND_CENTER } from './core/Camera';
 import { Loop } from './core/Loop';
 import { AssetLoader } from './utils/AssetLoader';
 
@@ -24,7 +24,6 @@ import { terrainData } from './data/terrain';
 import type { Section } from './types';
 
 const FLY_IN_DURATION = 1.2;
-const FLY_OUT_DURATION = 1.0;
 
 export class App {
   private readonly canvas: HTMLCanvasElement;
@@ -41,7 +40,6 @@ export class App {
   private readonly picker: Picker;
   private readonly popup: Popup;
 
-  private readonly homePos: THREE.Vector3;
   private flying = false;
   private detachResize: () => void = () => { };
 
@@ -49,7 +47,6 @@ export class App {
     this.canvas = canvas;
     this.camera = createCamera();
     this.renderer = createRenderer(canvas);
-    this.homePos = new THREE.Vector3(HOME_POS[0], HOME_POS[1], HOME_POS[2]);
 
     const skyColor = terrainData.skyColor ?? '#cce0ed';
     const fogDensity = terrainData.fogDensity ?? 0.006;
@@ -143,19 +140,7 @@ export class App {
 
   private readonly handlePopupClosed = (): void => {
     if (this.flying) return;
-    this.flying = true;
-    gsap.killTweensOf(this.camera.position);
-    gsap.to(this.camera.position, {
-      x: this.homePos.x,
-      y: this.homePos.y,
-      z: this.homePos.z,
-      duration: FLY_OUT_DURATION,
-      ease: 'power2.inOut',
-      onComplete: () => {
-        this.controls.syncFromCamera();
-        this.controls.enabled = true;
-        this.flying = false;
-      },
-    });
+    this.controls.syncFromCamera();
+    this.controls.enabled = true;
   };
 }
