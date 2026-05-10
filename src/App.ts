@@ -51,7 +51,11 @@ export class App {
     this.renderer = createRenderer(canvas);
     this.homePos = new THREE.Vector3(HOME_POS[0], HOME_POS[1], HOME_POS[2]);
 
-    // this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
+    // Horizon haze colour — must match uHorizonColor in the water shader and the
+    // sky background so the water edge dissolves seamlessly into the skybox.
+    const HORIZON_COLOR = '#cce0ed';
+
+    this.scene.fog = new THREE.FogExp2(HORIZON_COLOR, 0.006);
 
     // new HDRLoader().load('/images/background.hdr', (texture) => {
     //   texture.mapping = THREE.EquirectangularReflectionMapping;
@@ -61,7 +65,7 @@ export class App {
     //   this.water.setEnvironmentMap(texture);
     // });
 
-    const sky = new Sky(this.camera, this.scene, this.renderer);
+    const sky = new Sky(this.camera, this.scene, this.renderer, HORIZON_COLOR);
     this.scene.add(sky.mesh);
     this.loop.add(sky);
 
@@ -76,7 +80,7 @@ export class App {
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
 
-    this.water = new Water();
+    this.water = new Water({ horizonColor: HORIZON_COLOR });
     this.water.setEnvironmentMap(sky.environmentMap);
     // Keep the water on its own layer so the cube camera (which only renders
     // layer 0) does not see the water surface and cause self-reflection issues.

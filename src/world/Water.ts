@@ -29,6 +29,7 @@ interface WaterOptions {
   troughThreshold?: number;
   fresnelScale?: number;
   fresnelPower?: number;
+  horizonColor?: string;
 }
 
 export class Water implements Updatable {
@@ -61,6 +62,7 @@ export class Water implements Updatable {
         uFresnelScale: { value: options.fresnelScale ?? 0.8 },
         uFresnelPower: { value: options.fresnelPower ?? 0.5 },
         uRadius: { value: WATER_SIZE / 2 },
+        uHorizonColor: { value: new THREE.Color(options.horizonColor ?? '#cce0ed') },
       },
       transparent: true,
       // depthWrite: false,

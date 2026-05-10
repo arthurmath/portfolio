@@ -14,6 +14,7 @@ uniform float uTroughTransition;
 uniform float uFresnelScale;
 uniform float uFresnelPower;
 uniform float uRadius;
+uniform vec3 uHorizonColor;
 
 varying vec3 vNormal;
 varying vec3 vWorldPosition;
@@ -46,9 +47,14 @@ void main() {
   // Mix the final color with the reflection color
   vec3 finalColor = mix(mixedColor2, reflectionColor.rgb, fresnel);
 
-  // Calculate circular mask
-  float distance = length(vWorldPosition.xz);
-  float mask = smoothstep(uRadius, uRadius - 0.1, distance);
+  // Smoothly blend colour toward the sky horizon over the outer 40% of the disc,
+  // so the water surface fades seamlessly into the skybox instead of ending abruptly.
+  float dist = length(vWorldPosition.xz);
+  float colorFade = smoothstep(uRadius * 0.6, uRadius, dist);
+  finalColor = mix(finalColor, uHorizonColor, colorFade);
+
+  // Soft opacity fade over the outer 25% of the disc radius.
+  float mask = smoothstep(uRadius, uRadius * 0.75, dist);
 
   if (mask < 0.01) discard;
 
