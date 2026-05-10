@@ -241,8 +241,10 @@ export class DragPanControls implements Updatable {
     this.thetaTarget -= dx * this.rotateSpeed;
     this.phiTarget = THREE.MathUtils.clamp(
       this.phiTarget - dy * this.rotateSpeed,
-      0.1,
-      Math.PI / 2 - 0.1,
+      // 0.1,
+      // Math.PI / 2 - 0.1,
+      0.01,
+      Math.PI - 0.01,
     );
   };
 

@@ -157,6 +157,9 @@ add a big water bubble somewhere (see youtube tuto)
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
 
 
+constructor ? readonly ? private ? implements ?
+
+
 
 
 Sections : 

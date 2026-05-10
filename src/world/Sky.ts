@@ -6,10 +6,10 @@ export class Sky implements Updatable {
   readonly texture: THREE.Texture;
   readonly environmentMap: THREE.CubeTexture;
 
-  constructor(private camera: THREE.Camera, scene: THREE.Scene) {
+  constructor(private camera: THREE.Camera, private scene: THREE.Scene, initialColor: string = '#ffffff') {
     // 1. Load the texture for the cylinder mesh
     const textureLoader = new THREE.TextureLoader();
-    this.texture = textureLoader.load('/images/gradient_image.png');
+    this.texture = textureLoader.load('/images/sky_square.png');
     this.texture.colorSpace = THREE.SRGBColorSpace;
 
     // 2. Create the cylinder mesh
@@ -25,7 +25,7 @@ export class Sky implements Updatable {
     this.mesh.name = 'SkyCylinder';
     // We'll let App.ts add this to the scene, or we can do it here. 
     // To match the user's previous setup, we'll do some setup here.
-    
+
     // 3. Create the environment map for reflections (keep as CubeTexture for Water.ts compatibility)
     // We use the same image for all faces. While this has seams, it's only for reflections.
     const cubeTextureLoader = new THREE.CubeTextureLoader();
@@ -35,8 +35,12 @@ export class Sky implements Updatable {
     ]);
 
     // Set a solid background color to fill the top/bottom of the cylinder
-    scene.background = new THREE.Color('#ffffff');
+    this.setBackgroundColor(initialColor);
     scene.environment = this.environmentMap;
+  }
+
+  setBackgroundColor(color: string): void {
+    this.scene.background = new THREE.Color(color);
   }
 
   update(_delta: number, _elapsed: number): void {

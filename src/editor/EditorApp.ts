@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 import { createRenderer, attachResizeHandler } from '../core/Renderer';
 import { createCamera, ISLAND_CENTER } from '../core/Camera';
@@ -7,6 +6,7 @@ import { Loop } from '../core/Loop';
 import { AssetLoader } from '../utils/AssetLoader';
 
 import { createLights } from '../world/Lights';
+import { Sky } from '../world/Sky';
 import { Island } from '../world/Island';
 import { Water } from '../world/Water';
 import { Grass } from '../world/Grass';
@@ -22,7 +22,7 @@ import { terrainData } from '../data/terrain';
 import type { Section } from '../types';
 import type { PlacedObject } from '../data/terrain';
 
-export type EditorMode = 'view' | 'sculpt' | 'objects' | 'stops';
+export type EditorMode = 'view' | 'sculpt' | 'objects' | 'stops' | 'water' | 'environment';
 
 export class EditorApp {
   private readonly canvas: HTMLCanvasElement;
@@ -34,7 +34,8 @@ export class EditorApp {
 
   readonly island: Island;
   private grass: Grass;
-  private readonly water: Water;
+  readonly water: Water;
+  readonly sky: Sky;
   readonly stopsObj: Stops;
 
   private readonly controls: DragPanControls;
@@ -52,13 +53,11 @@ export class EditorApp {
     this.camera = createCamera();
     this.renderer = createRenderer(canvas);
 
-    this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
+    // this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
 
-    new HDRLoader().load('/images/background.hdr', (texture) => {
-      texture.mapping = THREE.EquirectangularReflectionMapping;
-      this.scene.background = texture;
-      this.scene.environment = texture;
-    });
+    this.sky = new Sky(this.camera, this.scene, terrainData.skyColor);
+    this.scene.add(this.sky.mesh);
+    this.loop.add(this.sky);
 
     for (const light of createLights()) this.scene.add(light);
 
@@ -71,7 +70,8 @@ export class EditorApp {
     this.grass = new Grass(this.island);
     this.scene.add(this.grass.mesh);
 
-    this.water = new Water();
+    this.water = new Water(terrainData.water);
+    this.water.setEnvironmentMap(this.sky.environmentMap);
     this.scene.add(this.water.mesh);
 
     // Deep-copy stop positions so the editor can mutate them
@@ -150,10 +150,31 @@ export class EditorApp {
 
   // ─── Save / Export ──────────────────────────────────────────────────────────
 
+  private exportWaterData() {
+    const u = this.water.mat.uniforms;
+    return {
+      resolution: this.water.resolution,
+      opacity: u.uOpacity.value,
+      wavesAmplitude: u.uWavesAmplitude.value,
+      wavesFrequency: u.uWavesFrequency.value,
+      wavesPersistence: u.uWavesPersistence.value,
+      wavesLacunarity: u.uWavesLacunarity.value,
+      wavesSpeed: u.uWavesSpeed.value,
+      troughColor: '#' + u.uTroughColor.value.getHexString(),
+      surfaceColor: '#' + u.uSurfaceColor.value.getHexString(),
+      peakColor: '#' + u.uPeakColor.value.getHexString(),
+      peakThreshold: u.uPeakThreshold.value,
+      troughThreshold: u.uTroughThreshold.value,
+      fresnelScale: u.uFresnelScale.value,
+      fresnelPower: u.uFresnelPower.value,
+    };
+  }
+
   /** Generate the terrain.ts source code from current state. */
   generateTerrainTS(): string {
     const deltas = this.island.exportSculptDeltas();
     const objects: PlacedObject[] = this.placer.getObjects();
+    const skyColor = '#' + (this.scene.background as THREE.Color).getHexString();
     return [
       `import type { Vec3 } from '../types';`,
       ``,
@@ -170,12 +191,31 @@ export class EditorApp {
       `  seed: number;`,
       `  sculptDeltas: Record<number, number>;`,
       `  objects: PlacedObject[];`,
+      `  water?: {`,
+      `    resolution: number;`,
+      `    opacity: number;`,
+      `    wavesAmplitude: number;`,
+      `    wavesFrequency: number;`,
+      `    wavesPersistence: number;`,
+      `    wavesLacunarity: number;`,
+      `    wavesSpeed: number;`,
+      `    troughColor: string;`,
+      `    surfaceColor: string;`,
+      `    peakColor: string;`,
+      `    peakThreshold: number;`,
+      `    troughThreshold: number;`,
+      `    fresnelScale: number;`,
+      `    fresnelPower: number;`,
+      `  };`,
+      `  skyColor?: string;`,
       `}`,
       ``,
       `export const terrainData: TerrainData = {`,
       `  seed: ${terrainData.seed},`,
       `  sculptDeltas: ${JSON.stringify(deltas, null, 2)},`,
       `  objects: ${JSON.stringify(objects, null, 2)},`,
+      `  water: ${JSON.stringify(this.exportWaterData(), null, 2)},`,
+      `  skyColor: ${JSON.stringify(skyColor)},`,
       `};`,
     ].join('\n');
   }

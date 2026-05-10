@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import type { EditorApp, EditorMode } from './EditorApp';
 import type { BrushMode } from './TerrainBrush';
 import type { PlacedObject } from '../data/terrain';
@@ -23,6 +24,8 @@ export class EditorUI {
   private brushSection!: HTMLElement;
   private objectSection!: HTMLElement;
   private stopSection!: HTMLElement;
+  private waterSection!: HTMLElement;
+  private environmentSection!: HTMLElement;
 
   private statusEl!: HTMLElement;
 
@@ -71,6 +74,14 @@ export class EditorUI {
     this.stopSection = this.buildStopSection();
     panel.appendChild(this.stopSection);
 
+    // ── Water section
+    this.waterSection = this.buildWaterSection();
+    panel.appendChild(this.waterSection);
+
+    // ── Environment section
+    this.environmentSection = this.buildEnvironmentSection();
+    panel.appendChild(this.environmentSection);
+
     // ── Data section
     panel.appendChild(this.buildDataSection());
 
@@ -86,10 +97,12 @@ export class EditorUI {
   private buildModeBar(): HTMLElement {
     const bar = el('div', 'ep-mode-bar');
     const modes: { id: EditorMode; label: string; icon: string }[] = [
-      { id: 'view',    label: 'View',    icon: '👁' },
-      { id: 'sculpt',  label: 'Sculpt',  icon: '⛏' },
+      { id: 'view', label: 'View', icon: '👁' },
+      { id: 'sculpt', label: 'Sculpt', icon: '⛏' },
       { id: 'objects', label: 'Objects', icon: '📦' },
-      { id: 'stops',   label: 'Stops',   icon: '◆' },
+      { id: 'stops', label: 'Stops', icon: '◆' },
+      { id: 'water', label: 'Water', icon: '🌊' },
+      { id: 'environment', label: 'Env', icon: '☁️' },
     ];
     for (const m of modes) {
       const btn = el('button', 'ep-mode-btn');
@@ -106,9 +119,9 @@ export class EditorUI {
     sec.appendChild(sectionTitle('Brush'));
 
     const brushModes: { id: BrushMode; label: string }[] = [
-      { id: 'raise',   label: '▲ Raise' },
-      { id: 'lower',   label: '▼ Lower' },
-      { id: 'smooth',  label: '≈ Smooth' },
+      { id: 'raise', label: '▲ Raise' },
+      { id: 'lower', label: '▼ Lower' },
+      { id: 'smooth', label: '≈ Smooth' },
       { id: 'flatten', label: '─ Flatten' },
     ];
     const modeRow = el('div', 'ep-btn-row');
@@ -266,6 +279,136 @@ export class EditorUI {
     return sec;
   }
 
+  private buildWaterSection(): HTMLElement {
+    const sec = el('div', 'ep-section');
+    sec.appendChild(sectionTitle('Water'));
+
+    const uniforms = this.app.water.mat.uniforms;
+
+    sec.appendChild(slider({
+      label: 'Resolution',
+      min: 10, max: 2048, step: 32,
+      value: this.app.water.resolution,
+      fmt: (v) => `${v}×${v}`,
+      onChange: (v) => { this.app.water.setResolution(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Opacity',
+      min: 0, max: 1, step: 0.01,
+      value: uniforms.uOpacity.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uOpacity.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Waves Amplitude',
+      min: 0, max: 0.5, step: 0.001,
+      value: uniforms.uWavesAmplitude.value,
+      fmt: (v) => v.toFixed(3),
+      onChange: (v) => { uniforms.uWavesAmplitude.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Waves Frequency',
+      min: 0, max: 5, step: 0.01,
+      value: uniforms.uWavesFrequency.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uWavesFrequency.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Waves Persistence',
+      min: 0, max: 1, step: 0.01,
+      value: uniforms.uWavesPersistence.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uWavesPersistence.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Waves Lacunarity',
+      min: 1, max: 5, step: 0.01,
+      value: uniforms.uWavesLacunarity.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uWavesLacunarity.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Waves Speed',
+      min: 0, max: 2, step: 0.01,
+      value: uniforms.uWavesSpeed.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uWavesSpeed.value = v; },
+    }));
+
+    sec.appendChild(colorPicker({
+      label: 'Trough Color',
+      value: '#' + uniforms.uTroughColor.value.getHexString(),
+      onChange: (v) => { uniforms.uTroughColor.value.set(v); },
+    }));
+
+    sec.appendChild(colorPicker({
+      label: 'Surface Color',
+      value: '#' + uniforms.uSurfaceColor.value.getHexString(),
+      onChange: (v) => { uniforms.uSurfaceColor.value.set(v); },
+    }));
+
+    sec.appendChild(colorPicker({
+      label: 'Peak Color',
+      value: '#' + uniforms.uPeakColor.value.getHexString(),
+      onChange: (v) => { uniforms.uPeakColor.value.set(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Peak Threshold',
+      min: -0.5, max: 0.5, step: 0.01,
+      value: uniforms.uPeakThreshold.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uPeakThreshold.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Trough Threshold',
+      min: -0.5, max: 0.5, step: 0.01,
+      value: uniforms.uTroughThreshold.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uTroughThreshold.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Fresnel Scale',
+      min: 0, max: 2, step: 0.01,
+      value: uniforms.uFresnelScale.value,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { uniforms.uFresnelScale.value = v; },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Fresnel Power',
+      min: 0, max: 5, step: 0.1,
+      value: uniforms.uFresnelPower.value,
+      fmt: (v) => v.toFixed(1),
+      onChange: (v) => { uniforms.uFresnelPower.value = v; },
+    }));
+
+    return sec;
+  }
+
+  private buildEnvironmentSection(): HTMLElement {
+    const sec = el('div', 'ep-section');
+    sec.appendChild(sectionTitle('Environment'));
+
+    sec.appendChild(colorPicker({
+      label: 'Sky Background',
+      value: '#' + (this.app.scene.background as THREE.Color).getHexString(),
+      onChange: (v) => {
+        this.app.sky.setBackgroundColor(v);
+      },
+    }));
+
+    return sec;
+  }
+
   private buildDataSection(): HTMLElement {
     const sec = el('div', 'ep-section ep-section--data');
     sec.appendChild(sectionTitle('Save'));
@@ -316,6 +459,8 @@ export class EditorUI {
     this.brushSection.classList.toggle('ep-section--hidden', mode !== 'sculpt');
     this.objectSection.classList.toggle('ep-section--hidden', mode !== 'objects');
     this.stopSection.classList.toggle('ep-section--hidden', mode !== 'stops');
+    this.waterSection.classList.toggle('ep-section--hidden', mode !== 'water');
+    this.environmentSection.classList.toggle('ep-section--hidden', mode !== 'environment');
   }
 
   private onObjectSelected(obj: PlacedObject | null): void {
@@ -387,6 +532,43 @@ function slider(opts: SliderOpts): HTMLElement {
     const v = Number(input.value);
     valEl.textContent = opts.fmt(v);
     opts.onChange(v);
+  });
+
+  wrap.appendChild(row);
+  wrap.appendChild(input);
+  return wrap;
+}
+
+interface ColorPickerOpts {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}
+
+function colorPicker(opts: ColorPickerOpts): HTMLElement {
+  const wrap = el('div', 'ep-slider-wrap');
+
+  const row = el('div', 'ep-slider-row');
+  const labelEl = el('span', 'ep-label');
+  labelEl.textContent = opts.label;
+  const valEl = el('span', 'ep-value');
+  valEl.textContent = opts.value;
+  row.appendChild(labelEl);
+  row.appendChild(valEl);
+
+  const input = document.createElement('input');
+  input.type = 'color';
+  input.className = 'ep-color-input';
+  input.value = opts.value;
+  input.style.width = '100%';
+  input.style.height = '24px';
+  input.style.border = 'none';
+  input.style.background = 'transparent';
+  input.style.cursor = 'pointer';
+
+  input.addEventListener('input', () => {
+    valEl.textContent = input.value;
+    opts.onChange(input.value);
   });
 
   wrap.appendChild(row);
