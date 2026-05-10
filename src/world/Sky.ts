@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import type { Updatable } from '../types';
 
-// 256 is plenty for smooth sky reflections; bump to 512 if you want sharper cloud detail.
-const ENV_MAP_SIZE = 256;
+// 128 gives smooth gradients at 4× lower cost than 256; raise if you need sharper cloud detail.
+const ENV_MAP_SIZE = 128;
+// Render the cube map every Nth frame. 2 = half the cost with imperceptible lag.
+const REFLECTION_UPDATE_INTERVAL = 2;
 
 export class Sky implements Updatable {
   readonly mesh: THREE.Mesh;
@@ -11,8 +13,7 @@ export class Sky implements Updatable {
 
   private readonly cubeRenderTarget: THREE.WebGLCubeRenderTarget;
   private readonly cubeCamera: THREE.CubeCamera;
-  // Re-render the cube map for a few frames so the async texture has time to arrive.
-  private warmupFrames = 4;
+  private frameIndex = 0;
 
   constructor(
     private camera: THREE.Camera,
@@ -22,10 +23,7 @@ export class Sky implements Updatable {
   ) {
     // 1. Load the texture for the cylinder mesh
     const textureLoader = new THREE.TextureLoader();
-    this.texture = textureLoader.load('/images/sky_square.png', () => {
-      // Force one extra update once the image actually lands on the GPU.
-      this.warmupFrames = Math.max(this.warmupFrames, 1);
-    });
+    this.texture = textureLoader.load('/images/sky_square.png');
     this.texture.colorSpace = THREE.SRGBColorSpace;
 
     // 2. Create the cylinder mesh
@@ -39,17 +37,23 @@ export class Sky implements Updatable {
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.name = 'SkyCylinder';
 
-    // 3. A live cube render target that captures the actual sky cylinder.
-    //    The water shader samples this to produce physically correct reflections.
+    // 3. A live cube render target used by the water shader for reflections.
+    //    The cube camera is repositioned every frame to the mirror image of the
+    //    main camera across the water plane (Y=0).  Because the water shader
+    //    computes reflect(viewDir, normal) and samples this cube map, placing
+    //    the cube camera at (cx, -cy, cz) makes the sampled direction
+    //    correspond exactly to the correct planar-reflection ray — giving
+    //    parallax-correct reflections of both sky and island geometry without
+    //    any shader changes.
     this.cubeRenderTarget = new THREE.WebGLCubeRenderTarget(ENV_MAP_SIZE, {
       type: THREE.HalfFloatType,
       colorSpace: THREE.SRGBColorSpace,
     });
-    // near = 1, far = 800 – large enough to reach the cylinder (radius 400).
-    this.cubeCamera = new THREE.CubeCamera(1, 800, this.cubeRenderTarget);
-    // Place the cube camera at the water surface so reflections sample the
-    // correct horizon / sky direction.
-    this.cubeCamera.position.set(0, 0.5, 0);
+    // near = 0.5, far = 800 – covers both nearby island and distant cylinder.
+    this.cubeCamera = new THREE.CubeCamera(0.5, 800, this.cubeRenderTarget);
+    // Layer 0 = everything except the water mesh (which is on layer 1).
+    // This means the cube camera sees the sky cylinder, island, trees, etc.
+    this.cubeCamera.layers.set(0);
     scene.add(this.cubeCamera);
 
     this.environmentMap = this.cubeRenderTarget.texture;
@@ -66,8 +70,16 @@ export class Sky implements Updatable {
     // Keep the cylinder centered on the camera so it can never be reached.
     this.mesh.position.copy(this.camera.position);
 
-    if (this.warmupFrames > 0) {
-      this.warmupFrames--;
+    // Mirror the main camera across the water plane (Y = 0).
+    // The water shader samples reflect(viewDir, normal) in the cube map;
+    // placing the cube camera at (cx, -cy, cz) makes that direction map
+    // directly to the correct planar-reflection view of the scene.
+    if (++this.frameIndex % REFLECTION_UPDATE_INTERVAL === 0) {
+      this.cubeCamera.position.set(
+        this.camera.position.x,
+        -this.camera.position.y,
+        this.camera.position.z,
+      );
       this.cubeCamera.update(this.renderer, this.scene);
     }
   }
