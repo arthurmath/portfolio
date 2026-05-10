@@ -334,6 +334,14 @@ export class EditorUI {
     }));
 
     sec.appendChild(slider({
+      label: 'Waves Iterations',
+      min: 1, max: 20, step: 1,
+      value: uniforms.uWavesIterations.value,
+      fmt: (v) => Math.round(v).toString(),
+      onChange: (v) => { uniforms.uWavesIterations.value = Math.round(v); },
+    }));
+
+    sec.appendChild(slider({
       label: 'Waves Speed',
       min: 0, max: 2, step: 0.01,
       value: uniforms.uWavesSpeed.value,

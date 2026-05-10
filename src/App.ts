@@ -61,7 +61,7 @@ export class App {
     //   this.water.setEnvironmentMap(texture);
     // });
 
-    const sky = new Sky(this.camera, this.scene);
+    const sky = new Sky(this.camera, this.scene, this.renderer);
     this.scene.add(sky.mesh);
     this.loop.add(sky);
 
@@ -78,6 +78,10 @@ export class App {
 
     this.water = new Water();
     this.water.setEnvironmentMap(sky.environmentMap);
+    // Keep the water on its own layer so the cube camera (which only renders
+    // layer 0) does not see the water surface and cause self-reflection issues.
+    this.water.mesh.layers.set(1);
+    this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
 
     const worldObjects = new WorldObjects(terrainData.objects, this.assets);

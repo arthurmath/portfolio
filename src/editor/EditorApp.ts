@@ -55,7 +55,7 @@ export class EditorApp {
 
     // this.scene.fog = new THREE.FogExp2('#60d8e8', 0.02);
 
-    this.sky = new Sky(this.camera, this.scene, terrainData.skyColor);
+    this.sky = new Sky(this.camera, this.scene, this.renderer, terrainData.skyColor);
     this.scene.add(this.sky.mesh);
     this.loop.add(this.sky);
 
@@ -72,6 +72,8 @@ export class EditorApp {
 
     this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(this.sky.environmentMap);
+    this.water.mesh.layers.set(1);
+    this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
 
     // Deep-copy stop positions so the editor can mutate them
@@ -159,6 +161,7 @@ export class EditorApp {
       wavesFrequency: u.uWavesFrequency.value,
       wavesPersistence: u.uWavesPersistence.value,
       wavesLacunarity: u.uWavesLacunarity.value,
+      wavesIterations: u.uWavesIterations.value,
       wavesSpeed: u.uWavesSpeed.value,
       troughColor: '#' + u.uTroughColor.value.getHexString(),
       surfaceColor: '#' + u.uSurfaceColor.value.getHexString(),
@@ -198,6 +201,7 @@ export class EditorApp {
       `    wavesFrequency: number;`,
       `    wavesPersistence: number;`,
       `    wavesLacunarity: number;`,
+      `    wavesIterations: number;`,
       `    wavesSpeed: number;`,
       `    troughColor: string;`,
       `    surfaceColor: string;`,

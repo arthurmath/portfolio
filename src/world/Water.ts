@@ -20,6 +20,7 @@ interface WaterOptions {
   wavesFrequency?: number;
   wavesPersistence?: number;
   wavesLacunarity?: number;
+  wavesIterations?: number;
   wavesSpeed?: number;
   troughColor?: string;
   surfaceColor?: string;
@@ -48,7 +49,7 @@ export class Water implements Updatable {
         uWavesFrequency: { value: options.wavesFrequency ?? 1.07 },
         uWavesPersistence: { value: options.wavesPersistence ?? 0.3 },
         uWavesLacunarity: { value: options.wavesLacunarity ?? 2.18 },
-        uWavesIterations: { value: 8 },
+        uWavesIterations: { value: options.wavesIterations ?? 8 },
         uWavesSpeed: { value: options.wavesSpeed ?? 0.4 },
         uTroughColor: { value: new THREE.Color(options.troughColor ?? '#186691') },
         uSurfaceColor: { value: new THREE.Color(options.surfaceColor ?? '#9bd8c0') },

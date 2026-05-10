@@ -20,6 +20,7 @@ export interface TerrainData {
     wavesFrequency: number;
     wavesPersistence: number;
     wavesLacunarity: number;
+    wavesIterations: number;
     wavesSpeed: number;
     troughColor: string;
     surfaceColor: string;
@@ -2636,6 +2637,7 @@ export const terrainData: TerrainData = {
   "wavesFrequency": 0.28,
   "wavesPersistence": 0,
   "wavesLacunarity": 5,
+  "wavesIterations": 8,
   "wavesSpeed": 0.5,
   "troughColor": "#47bfff",
   "surfaceColor": "#86d0fe",

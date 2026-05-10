@@ -102,7 +102,7 @@ export class Stops implements Updatable {
       emissiveIntensity: 0.2,
     });
     const gem = new THREE.Mesh(gemGeo, gemMat);
-    gem.position.y = 0.9;
+    gem.position.y = 1.2;
     gem.scale.set(1.1, 1.4, 1.1);
     return gem;
   }
