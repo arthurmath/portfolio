@@ -151,9 +151,10 @@ focusPos = markerPosition + viewDir * 7
 
 # Todo :
 
+ajouter dans editor les parametres de water, les enregistrer dans un fichier ts dans /data
 keep droplets from skies
 add a big water bubble somewhere (see youtube tuto)
-finir le chemin du scroll en haut de la montagne avec un couher de soleil
+finir le chemin du scroll en haut de la montagne avec un coucher de soleil
 
 
 

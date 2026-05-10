@@ -62,8 +62,8 @@ export class App {
     // });
 
     const sky = new Sky(this.camera, this.scene);
-    // this.scene.add(sky.mesh);  // not needed — scene.background handles the sky
-    // this.loop.add(sky);        // not needed — sky no longer needs per-frame updates
+    this.scene.add(sky.mesh);
+    this.loop.add(sky);
 
     for (const light of createLights()) this.scene.add(light);
 

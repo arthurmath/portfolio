@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gradient Image Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background: #f5f5f7;
+            color: #1d1d1f;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        canvas {
+            border: 1px solid #d2d2d7;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            max-width: 100%;
+            height: auto;
+            background: #eee;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 12px;
+            align-items: center;
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        input {
+            padding: 6px;
+            border: 1px solid #d2d2d7;
+            border-radius: 4px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        input[type="color"] {
+            height: 38px;
+            cursor: pointer;
+        }
+
+        .btn {
+            background: #0071e3;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #0077ed;
+        }
+
+        .info {
+            margin-top: 1rem;
+            font-size: 12px;
+            color: #86868b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Gradient Generator</h2>
+        <canvas id="canvas"></canvas>
+
+        <div class="controls">
+            <label for="topColor">Top Color:</label>
+            <input type="color" id="topColor" value="#000033">
+
+            <label for="midColor1">Middle Color 1:</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="color" id="midColor1" value="#003366">
+                <input type="number" id="midPos1" value="0.33" min="0" max="1" step="0.01" style="width: 80px;">
+            </div>
+
+            <label for="midColor2">Middle Color 2:</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="color" id="midColor2" value="#6699ff">
+                <input type="number" id="midPos2" value="0.66" min="0" max="1" step="0.01" style="width: 80px;">
+            </div>
+
+            <label for="bottomColor">Bottom Color:</label>
+            <input type="color" id="bottomColor" value="#ffffff">
+
+            <label for="topBorderHeight">Top Border (px):</label>
+            <input type="number" id="topBorderHeight" value="70" min="0">
+
+            <label for="bottomBorderHeight">Bottom Border (px):</label>
+            <input type="number" id="bottomBorderHeight" value="500" min="0">
+
+            <label for="imgWidth">Width (px):</label>
+            <input type="number" id="imgWidth" value="1536" min="1">
+
+            <label for="imgHeight">Height (px):</label>
+            <input type="number" id="imgHeight" value="1536" min="1">
+        </div>
+
+        <button class="btn" id="downloadBtn">Download PNG</button>
+        <p class="info">Open this file in a browser to generate and download the image.</p>
+    </div>
+
+    <script>
+        /**
+         * PARAMETERS TO TUNE
+         * You can modify these default values directly in the script.
+         * They are also linked to the UI controls above.
+         */
+        const config = {
+            topColor: '#000033',        // Dark Blue at the top
+            midColor1: '#003366',       // Middle Color 1
+            midPos1: 0.33,              // Position of Middle Color 1 (0-1)
+            midColor2: '#6699ff',       // Middle Color 2
+            midPos2: 0.66,              // Position of Middle Color 2 (0-1)
+            bottomColor: '#ffffff',     // White at the bottom
+            topBorderHeight: 70,        // Height of the white top border
+            bottomBorderHeight: 500,     // Height of the white bottom border
+            width: 1536,                 // Image width
+            height: 1536                 // Image height
+        };
+
+        // Initialize UI with config values
+        function initUI() {
+            document.getElementById('topColor').value = config.topColor;
+            document.getElementById('midColor1').value = config.midColor1;
+            document.getElementById('midPos1').value = config.midPos1;
+            document.getElementById('midColor2').value = config.midColor2;
+            document.getElementById('midPos2').value = config.midPos2;
+            document.getElementById('bottomColor').value = config.bottomColor;
+            document.getElementById('topBorderHeight').value = config.topBorderHeight;
+            document.getElementById('bottomBorderHeight').value = config.bottomBorderHeight;
+            document.getElementById('imgWidth').value = config.width;
+            document.getElementById('imgHeight').value = config.height;
+        }
+
+        function draw() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            const w = parseInt(document.getElementById('imgWidth').value) || 1;
+            const h = parseInt(document.getElementById('imgHeight').value) || 1;
+            const tCol = document.getElementById('topColor').value;
+            const mCol1 = document.getElementById('midColor1').value;
+            let mPos1 = parseFloat(document.getElementById('midPos1').value);
+            const mCol2 = document.getElementById('midColor2').value;
+            let mPos2 = parseFloat(document.getElementById('midPos2').value);
+            const bCol = document.getElementById('bottomColor').value;
+            const tBorder = parseInt(document.getElementById('topBorderHeight').value) || 0;
+            const bBorder = parseInt(document.getElementById('bottomBorderHeight').value) || 0;
+
+            // Handle invalid position values
+            if (isNaN(mPos1)) mPos1 = 0.33;
+            if (isNaN(mPos2)) mPos2 = 0.66;
+
+            canvas.width = w;
+            canvas.height = h;
+
+            // 1. Draw the white borders first (or clear)
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+
+            // 2. Draw the gradient (Squeezed between borders)
+            const gradientStartY = tBorder;
+            const gradientEndY = h - bBorder;
+            const gradientHeight = gradientEndY - gradientStartY;
+
+            if (gradientHeight > 0) {
+                const gradient = ctx.createLinearGradient(0, gradientStartY, 0, gradientEndY);
+                gradient.addColorStop(0, tCol);
+                gradient.addColorStop(Math.max(0, Math.min(1, mPos1)), mCol1);
+                gradient.addColorStop(Math.max(0, Math.min(1, mPos2)), mCol2);
+                gradient.addColorStop(1, bCol);
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, gradientStartY, w, gradientHeight);
+            }
+
+            // 3. Ensure borders are solid white (in case gradientHeight <= 0 or for precision)
+            ctx.fillStyle = '#ffffff';
+            if (tBorder > 0) {
+                ctx.fillRect(0, 0, w, tBorder);
+            }
+            if (bBorder > 0) {
+                ctx.fillRect(0, h - bBorder, w, bBorder);
+            }
+        }
+
+        // Event listeners
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', draw);
+            input.addEventListener('change', draw);
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'gradient_image.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // Initial run
+        initUI();
+        draw();
+    </script>
+
+</body>
+
+</html>
