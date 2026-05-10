@@ -59,6 +59,10 @@ export class EditorApp {
     this.scene.add(this.sky.mesh);
     this.loop.add(this.sky);
 
+    if (terrainData.fogDensity) {
+      this.scene.fog = new THREE.FogExp2(terrainData.skyColor ?? '#ffffff', terrainData.fogDensity);
+    }
+
     for (const light of createLights()) this.scene.add(light);
 
     this.island = new Island(
@@ -88,7 +92,7 @@ export class EditorApp {
     // Start in view mode (left-click rotates). Tool modes switch to right-click.
     this.controls = new DragPanControls(this.camera, this.canvas, {
       pivot: new THREE.Vector3(ISLAND_CENTER[0], ISLAND_CENTER[1], ISLAND_CENTER[2]),
-      panLimit: 14,
+      panLimit: terrainData.panLimit ?? 14,
       rotateButton: 0,
     });
 
@@ -178,6 +182,9 @@ export class EditorApp {
     const deltas = this.island.exportSculptDeltas();
     const objects: PlacedObject[] = this.placer.getObjects();
     const skyColor = '#' + (this.scene.background as THREE.Color).getHexString();
+    const fogDensity = (this.scene.fog as THREE.FogExp2)?.density ?? 0;
+    const panLimit = this.controls.panLimit;
+
     return [
       `import type { Vec3 } from '../types';`,
       ``,
@@ -212,6 +219,8 @@ export class EditorApp {
       `    fresnelPower: number;`,
       `  };`,
       `  skyColor?: string;`,
+      `  fogDensity?: number;`,
+      `  panLimit?: number;`,
       `}`,
       ``,
       `export const terrainData: TerrainData = {`,
@@ -220,6 +229,8 @@ export class EditorApp {
       `  objects: ${JSON.stringify(objects, null, 2)},`,
       `  water: ${JSON.stringify(this.exportWaterData(), null, 2)},`,
       `  skyColor: ${JSON.stringify(skyColor)},`,
+      `  fogDensity: ${fogDensity},`,
+      `  panLimit: ${panLimit},`,
       `};`,
     ].join('\n');
   }

@@ -46,7 +46,8 @@ export class DragPanControls implements Updatable {
   private thetaTarget: number;
   private phiTarget: number;
 
-  private readonly panLimit: number;
+  rotateButton: 0 | 2;
+  panLimit: number;
   private readonly minDistance: number;
   private readonly maxDistance: number;
   private readonly dampingPan: number;
@@ -55,7 +56,6 @@ export class DragPanControls implements Updatable {
   private readonly zoomSpeed: number;
   private readonly moveSpeed: number;
   private readonly rotateSpeed: number;
-  rotateButton: 0 | 2;
 
   private isDragging = false;
   private pointerId: number | null = null;

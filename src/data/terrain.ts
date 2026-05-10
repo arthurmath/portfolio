@@ -31,6 +31,8 @@ export interface TerrainData {
     fresnelPower: number;
   };
   skyColor?: string;
+  fogDensity?: number;
+  panLimit?: number;
 }
 
 export const terrainData: TerrainData = {
@@ -2647,5 +2649,7 @@ export const terrainData: TerrainData = {
   "fresnelScale": 0.8,
   "fresnelPower": 0.5
 },
-  skyColor: "#0063cc",
+  skyColor: "#cce0ed",
+  fogDensity: 0.006,
+  panLimit: 8,
 };

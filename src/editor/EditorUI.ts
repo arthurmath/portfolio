@@ -411,6 +411,34 @@ export class EditorUI {
       value: '#' + (this.app.scene.background as THREE.Color).getHexString(),
       onChange: (v) => {
         this.app.sky.setBackgroundColor(v);
+        if (this.app.scene.fog) {
+          (this.app.scene.fog as THREE.FogExp2).color.set(v);
+        }
+      },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Fog Density',
+      min: 0, max: 0.05, step: 0.001,
+      value: (this.app.scene.fog as THREE.FogExp2)?.density ?? 0,
+      fmt: (v) => v.toFixed(3),
+      onChange: (v) => {
+        if (!this.app.scene.fog) {
+          const color = (this.app.scene.background as THREE.Color) || new THREE.Color('#ffffff');
+          this.app.scene.fog = new THREE.FogExp2(color, v);
+        } else {
+          (this.app.scene.fog as THREE.FogExp2).density = v;
+        }
+      },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Pan Limit',
+      min: 0, max: 50, step: 1,
+      value: (this.app as any).controls.panLimit,
+      fmt: (v) => `${Math.round(v)} u`,
+      onChange: (v) => {
+        (this.app as any).controls.panLimit = v;
       },
     }));
 
