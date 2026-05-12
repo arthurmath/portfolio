@@ -17,5 +17,14 @@ export function createLights(): THREE.Object3D[] {
   sun.shadow.camera.top = 30;
   sun.shadow.camera.bottom = -30;
 
-  return [hemi, ambient, sun];
+  // Add a visual representation for the sun
+  const sunGeometry = new THREE.SphereGeometry(2, 32, 32);
+  const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xfff0d0 });
+  const sunMesh = new THREE.Mesh(sunGeometry, sunMaterial);
+
+  // Position the visual sun far away in the same direction as the light
+  // so it appears to be in the sky (inside the 400-unit sky cylinder)
+  sunMesh.position.copy(sun.position).normalize().multiplyScalar(350);
+
+  return [hemi, ambient, sun, sunMesh];
 }

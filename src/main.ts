@@ -8,6 +8,7 @@ if (!canvas) {
 const app = new App(canvas);
 app.start();
 
+// Clean up artifacts when Hot Module Replacement (calls App.dispose)
 if (import.meta.hot) {
   import.meta.hot.dispose(() => app.dispose());
 }

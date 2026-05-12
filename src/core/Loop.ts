@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Updatable } from '../types';
 
 export class Loop {
-  private readonly clock = new THREE.Clock(false);
+  private readonly timer = new THREE.Timer();
   private readonly updatables = new Set<Updatable>();
   private rafId: number | null = null;
   private renderFn: ((delta: number, elapsed: number) => void) | null = null;
@@ -21,10 +21,12 @@ export class Loop {
 
   start() {
     if (this.rafId !== null) return;
-    this.clock.start();
-    const tick = () => {
-      const delta = this.clock.getDelta();
-      const elapsed = this.clock.elapsedTime;
+    
+    const tick = (timestamp: number) => {
+      this.timer.update(timestamp);
+      const delta = this.timer.getDelta();
+      const elapsed = this.timer.getElapsed();
+
       for (const u of this.updatables) {
         u.update(delta, elapsed);
       }
@@ -39,6 +41,5 @@ export class Loop {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
-    this.clock.stop();
   }
 }

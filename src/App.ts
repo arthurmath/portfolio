@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
-// import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
 import { createRenderer, attachResizeHandler } from './core/Renderer';
 import { createCamera, ISLAND_CENTER } from './core/Camera';
@@ -53,10 +52,6 @@ export class App {
 
     this.scene.fog = new THREE.FogExp2(skyColor, fogDensity);
 
-    const sky = new Sky(this.camera, this.scene, this.renderer, skyColor);
-    this.scene.add(sky.mesh);
-    this.loop.add(sky);
-
     for (const light of createLights()) this.scene.add(light);
 
     const savedDeltas = Object.keys(terrainData.sculptDeltas).length > 0
@@ -65,8 +60,17 @@ export class App {
     const island = new Island(terrainData.seed, savedDeltas);
     this.scene.add(island.group);
 
+    const sky = new Sky(this.camera, this.scene, this.renderer, skyColor);
+    this.scene.add(sky.mesh);
+
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
+
+    const worldObjects = new WorldObjects(terrainData.objects, this.assets);
+    this.scene.add(worldObjects.group);
+
+    this.stops = new Stops(stops, this.assets, island);
+    this.scene.add(this.stops.group);
 
     this.water = new Water({ ...terrainData.water, horizonColor: skyColor });
     this.water.setEnvironmentMap(sky.environmentMap);
@@ -75,12 +79,6 @@ export class App {
     this.water.mesh.layers.set(1);
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
-
-    const worldObjects = new WorldObjects(terrainData.objects, this.assets);
-    this.scene.add(worldObjects.group);
-
-    this.stops = new Stops(stops, this.assets, island);
-    this.scene.add(this.stops.group);
 
     this.controls = new DragPanControls(this.camera, this.canvas, {
       pivot: new THREE.Vector3(ISLAND_CENTER[0], ISLAND_CENTER[1], ISLAND_CENTER[2]),
@@ -94,6 +92,7 @@ export class App {
     this.popup = new Popup();
     this.popup.onClose = this.handlePopupClosed;
 
+    this.loop.add(sky);
     this.loop.add(this.controls);
     this.loop.add(this.water);
     this.loop.add(grass);

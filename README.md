@@ -49,7 +49,7 @@ npm run typecheck  # tsc --noEmit
     ├── core/
     │   ├── Renderer.ts           # WebGLRenderer + resize handler
     │   ├── Camera.ts              # PerspectiveCamera + home pose
-    │   ├── Loop.ts                # rAF loop, Clock, update subscribers
+    │   ├── Loop.ts                # rAF loop, Timer, update subscribers
     │   └── AssetLoader.ts         # GLTFLoader wrapper with promise cache
     ├── controls/
     │   ├── DragPanControls.ts     # fixed-orientation pan + zoom (damped)
@@ -157,7 +157,7 @@ finir le chemin du scroll en haut de la montagne avec un coucher de soleil
 
 
 
-constructor ? readonly ? private ? implements ?
+constructor ? readonly ? private ? implements ? new ? void ? interface ? 
 
 
 
