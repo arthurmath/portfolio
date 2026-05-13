@@ -11,6 +11,7 @@ import { Island } from '../world/Island';
 import { Water } from '../world/Water';
 import { Grass } from '../world/Grass';
 import { Stops } from '../world/Stops';
+import { Jake } from '../world/Jake';
 
 import { DragPanControls } from '../controls/DragPanControls';
 import { TerrainBrush } from './TerrainBrush';
@@ -73,6 +74,13 @@ export class EditorApp {
 
     this.grass = new Grass(this.island);
     this.scene.add(this.grass.mesh);
+
+    const jake = new Jake();
+    const jakeX = 0;
+    const jakeZ = 5;
+    const jakeY = this.island.getElevationAt(jakeX, jakeZ);
+    jake.group.position.set(jakeX, jakeY, jakeZ);
+    this.scene.add(jake.group);
 
     this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(this.sky.environmentMap);

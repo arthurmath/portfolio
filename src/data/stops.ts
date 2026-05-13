@@ -2,12 +2,12 @@ import type { Section } from '../types';
 
 export const stops: Section[] = [
   {
-    "id": "formation",
-    "title": "Formation",
+    "id": "welcome",
+    "title": "Welcome",
     "position": [
-      -4.720738178183911,
+      -18.19593935625972,
       0.6,
-      -6.2967779476212655
+      -5.671675851627265
     ],
     "focusPos": [
       -1.65,
@@ -16,7 +16,7 @@ export const stops: Section[] = [
     ],
     "color": 16739179,
     "content": {
-      "text": "Prep classes, Arts et Métiers, Sorbonne, Centrale — the academic path that shaped how I approach problems."
+      "text": "Hi, I'm Arthur, a French AI engineer. I started my Computer Science journey at Paris-Saclay University. It brought me way further than I expected, take a look at my portfolio!"
     },
     "modelPath": null
   },
@@ -93,25 +93,6 @@ export const stops: Section[] = [
     "color": 16742340,
     "content": {
       "text": "Group theory paper, philosophical essay on the philosophy of mind, AI consciousness company talk."
-    },
-    "modelPath": null
-  },
-  {
-    "id": "hobbies",
-    "title": "Hobbies",
-    "position": [
-      -6.827224651377101,
-      0.6,
-      5.549747555924463
-    ],
-    "focusPos": [
-      -0.65,
-      4.1,
-      6.98
-    ],
-    "color": 9166926,
-    "content": {
-      "text": "Trumpet, traveling, skateboarding, football."
     },
     "modelPath": null
   }

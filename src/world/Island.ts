@@ -8,19 +8,21 @@ export const ISLAND_TOP_RADIUS = ISLAND_SIZE * 0.4;
 export const ISLAND_TOP_Y = 1.2;
 
 const LAND_COLORS = [
-  new THREE.Color(0x3a7d2a),
-  new THREE.Color(0x4a8f3f),
+  new THREE.Color(0x5e9a48),
+  new THREE.Color(0x5e9a48),
   new THREE.Color(0x5a9f4a),
   new THREE.Color(0x5e9a48),
 ];
 
-const MOUNTAIN_COLOR = new THREE.Color(0x888888);
-const SNOW_COLOR = new THREE.Color(0xe8e8e0);
+const MOUNTAIN_COLOR = new THREE.Color(0x666666);
+const SNOW_COLOR = new THREE.Color(0x555555); //0xe8e8e0
 const BEACH_COLOR = new THREE.Color(0xd9c080);
 const BEACH_WET_COLOR = new THREE.Color(0xb8a060);
 
 /** Elevation below which land is beach/sand instead of grass. Must match GRASS_MIN_ELEV in Grass.ts. */
 export const BEACH_HIGH = 0.4;
+const SNOW_HIGH = 5.0;
+const MOUNTAIN_HIGH = ISLAND_TOP_Y;
 
 const SEG = ISLAND_SEGMENTS;
 const SEG1 = SEG + 1; // 101
@@ -314,16 +316,18 @@ export class Island {
   }
 
   private elevationToColor(elevation: number): THREE.Color {
-    if (elevation <= 0.1) return new THREE.Color(0x2a8ca0);
+    // lerp: linear interpolation between two colors
+    // if (elevation <= 0.1) return new THREE.Color(0x2a8ca0);
 
-    if (elevation > 2.5) {
-      return MOUNTAIN_COLOR.clone().lerp(SNOW_COLOR, Math.min(1, (elevation - 2.5)));
+    if (elevation > SNOW_HIGH) {
+      return MOUNTAIN_COLOR.clone().lerp(SNOW_COLOR, Math.min(1, (elevation - SNOW_HIGH)));
     }
-    if (elevation > 1.2) {
-      return LAND_COLORS[3].clone().lerp(MOUNTAIN_COLOR, (elevation - 1.2) / 1.3);
+    if (elevation > MOUNTAIN_HIGH) {
+      const t = Math.min(1, (elevation - MOUNTAIN_HIGH) / 0.8);
+      return LAND_COLORS[3].clone().lerp(MOUNTAIN_COLOR, t);
     }
     if (elevation > BEACH_HIGH) {
-      const t = Math.min(1, (elevation - BEACH_HIGH) / (1.2 - BEACH_HIGH));
+      const t = Math.min(1, (elevation - BEACH_HIGH) / (MOUNTAIN_HIGH - BEACH_HIGH));
       const idx = Math.floor(t * (LAND_COLORS.length - 1));
       const frac = t * (LAND_COLORS.length - 1) - idx;
       return LAND_COLORS[idx].clone().lerp(

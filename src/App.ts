@@ -11,6 +11,7 @@ import { Sky } from './world/Sky';
 import { Island } from './world/Island';
 import { Water } from './world/Water';
 import { Grass } from './world/Grass';
+import { Jake } from './world/Jake';
 import { Stops } from './world/Stops';
 import { WorldObjects } from './world/WorldObjects';
 
@@ -66,6 +67,13 @@ export class App {
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
 
+    const jake = new Jake();
+    const jakeX = 0;
+    const jakeZ = 5;
+    const jakeY = island.getElevationAt(jakeX, jakeZ);
+    jake.group.position.set(jakeX, jakeY, jakeZ);
+    this.scene.add(jake.group);
+
     const worldObjects = new WorldObjects(terrainData.objects, this.assets);
     this.scene.add(worldObjects.group);
 
@@ -96,6 +104,7 @@ export class App {
     this.loop.add(this.controls);
     this.loop.add(this.water);
     this.loop.add(grass);
+    this.loop.add(jake);
     this.loop.add(this.stops);
     this.loop.setRenderFn(() => this.renderer.render(this.scene, this.camera));
 

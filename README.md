@@ -154,6 +154,8 @@ focusPos = markerPosition + viewDir * 7
 keep droplets from skies
 add a big water bubble somewhere (see youtube tuto)
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
+Make sections text appear on apple like glass rounded panels
+demander à l'IA de générer un objet étoilé groupe avec des cubes threejs
 
 
 
@@ -165,13 +167,12 @@ constructor ? readonly ? private ? implements ? new ? void ? interface ?
 Sections : 
 Formation : Prep classes, A&M (try meshy with a picture of the building ?), Sorbonne, Centrale
 Jobs : EDF (quantum computing paper), Hexamind, Niji
-Dev Projects : SubwayAI (import character), RaceAI, Kaggle notebooks, bitcoin, Newton fractales, vicfit app, magnetic simulation, vocal car agent, flappy AI
+Dev Projects : SubwayAI, RaceAI, Kaggle notebooks, bitcoin, Newton fractales, vicfit app, magnetic simulation, vocal car agent, flappy AI
 Skills : Python, JS… + logos
 Other projects : Group theory paper, philosophical essay, AI consciousness company talk
 Hobbies : trumpet, travels, skateboard, football
 
 
-Make sections text appear on apple like glass rounded panels
 
 
 
