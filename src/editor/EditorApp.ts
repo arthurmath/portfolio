@@ -12,18 +12,20 @@ import { Water } from '../world/Water';
 import { Grass } from '../world/Grass';
 import { Stops } from '../world/Stops';
 import { Jake } from '../world/Jake';
+import { Icosaedre } from '../world/Icosahedron';
 
 import { DragPanControls } from '../controls/DragPanControls';
 import { TerrainBrush } from './TerrainBrush';
 import { ObjectPlacer } from './ObjectPlacer';
 import { StopMover } from './StopMover';
+import { SpecialObjectMover } from './SpecialObjectMover';
 
 import { stops as stopsData } from '../data/stops';
 import { terrainData } from '../data/terrain';
 import type { Section } from '../types';
 import type { PlacedObject } from '../data/terrain';
 
-export type EditorMode = 'view' | 'sculpt' | 'objects' | 'stops' | 'water' | 'environment';
+export type EditorMode = 'view' | 'sculpt' | 'objects' | 'stops' | 'water' | 'environment' | 'special';
 
 export class EditorApp {
   private readonly canvas: HTMLCanvasElement;
@@ -38,11 +40,14 @@ export class EditorApp {
   readonly water: Water;
   readonly sky: Sky;
   readonly stopsObj: Stops;
+  readonly jake: Jake;
+  readonly icosahedron: Icosaedre;
 
   private readonly controls: DragPanControls;
   readonly brush: TerrainBrush;
   readonly placer: ObjectPlacer;
   readonly stopper: StopMover;
+  readonly specialMover: SpecialObjectMover;
 
   private _mode: EditorMode = 'view';
   onModeChange?: (mode: EditorMode) => void;
@@ -75,12 +80,33 @@ export class EditorApp {
     this.grass = new Grass(this.island);
     this.scene.add(this.grass.mesh);
 
-    const jake = new Jake();
-    const jakeX = 0;
-    const jakeZ = 5;
-    const jakeY = this.island.getElevationAt(jakeX, jakeZ);
-    jake.group.position.set(jakeX, jakeY, jakeZ);
-    this.scene.add(jake.group);
+    this.jake = new Jake();
+    if (terrainData.jake) {
+      this.jake.group.position.set(...terrainData.jake.position);
+      this.jake.group.rotation.y = terrainData.jake.rotationY;
+      this.jake.group.scale.setScalar(terrainData.jake.scale ?? 1);
+    } else {
+      const jakeX = 3;
+      const jakeZ = 5;
+      const jakeY = this.island.getElevationAt(jakeX, jakeZ);
+      this.jake.group.position.set(jakeX, jakeY, jakeZ);
+    }
+    this.scene.add(this.jake.group);
+    this.loop.add(this.jake);
+
+    this.icosahedron = new Icosaedre();
+    if (terrainData.icosahedron) {
+      this.icosahedron.group.position.set(...terrainData.icosahedron.position);
+      this.icosahedron.group.rotation.y = terrainData.icosahedron.rotationY;
+      this.icosahedron.group.scale.setScalar(terrainData.icosahedron.scale ?? 1);
+    } else {
+      const icX = 0;
+      const icZ = 6;
+      const icY = this.island.getElevationAt(icX, icZ) + 1;
+      this.icosahedron.group.position.set(icX, icY, icZ);
+    }
+    this.scene.add(this.icosahedron.group);
+    this.loop.add(this.icosahedron);
 
     this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(this.sky.environmentMap);
@@ -117,6 +143,11 @@ export class EditorApp {
       this.stopsObj, editableStops,
     );
 
+    this.specialMover = new SpecialObjectMover(
+      this.camera, this.canvas, this.island, this.scene,
+      this.jake, this.icosahedron,
+    );
+
     this.loop.add(this.controls);
     this.loop.add(this.water);
     this.loop.add(this.grass);
@@ -135,6 +166,7 @@ export class EditorApp {
     this.brush.setActive(false);
     this.placer.setActive(false);
     this.stopper.setActive(false);
+    this.specialMover.setActive(false);
 
     this._mode = mode;
 
@@ -145,6 +177,7 @@ export class EditorApp {
       case 'sculpt': this.brush.setActive(true); break;
       case 'objects': this.placer.setActive(true); break;
       case 'stops': this.stopper.setActive(true); break;
+      case 'special': this.specialMover.setActive(true); break;
     }
 
     this.onModeChange?.(mode);
@@ -209,6 +242,16 @@ export class EditorApp {
       `  seed: number;`,
       `  sculptDeltas: Record<number, number>;`,
       `  objects: PlacedObject[];`,
+      `  jake?: {`,
+      `    position: Vec3;`,
+      `    rotationY: number;`,
+      `    scale: number;`,
+      `  };`,
+      `  icosahedron?: {`,
+      `    position: Vec3;`,
+      `    rotationY: number;`,
+      `    scale: number;`,
+      `  };`,
       `  water?: {`,
       `    resolution: number;`,
       `    opacity: number;`,
@@ -235,6 +278,16 @@ export class EditorApp {
       `  seed: ${terrainData.seed},`,
       `  sculptDeltas: ${JSON.stringify(deltas, null, 2)},`,
       `  objects: ${JSON.stringify(objects, null, 2)},`,
+      `  jake: ${JSON.stringify({
+        position: this.jake.group.position.toArray(),
+        rotationY: this.jake.group.rotation.y,
+        scale: this.jake.group.scale.x,
+      }, null, 2)},`,
+      `  icosahedron: ${JSON.stringify({
+        position: this.icosahedron.group.position.toArray(),
+        rotationY: this.icosahedron.group.rotation.y,
+        scale: this.icosahedron.group.scale.x,
+      }, null, 2)},`,
       `  water: ${JSON.stringify(this.exportWaterData(), null, 2)},`,
       `  skyColor: ${JSON.stringify(skyColor)},`,
       `  fogDensity: ${fogDensity},`,
@@ -276,6 +329,7 @@ export class EditorApp {
     this.brush.dispose();
     this.placer.dispose();
     this.stopper.dispose();
+    this.specialMover.dispose();
     this.detachResize();
     this.renderer.dispose();
   }

@@ -13,6 +13,16 @@ export interface TerrainData {
   seed: number;
   sculptDeltas: Record<number, number>;
   objects: PlacedObject[];
+  jake?: {
+    position: Vec3;
+    rotationY: number;
+    scale: number;
+  };
+  icosahedron?: {
+    position: Vec3;
+    rotationY: number;
+    scale: number;
+  };
   water?: {
     resolution: number;
     opacity: number;
@@ -6846,13 +6856,13 @@ export const terrainData: TerrainData = {
     "id": "obj_24",
     "modelPath": "/models/Osselait.glb",
     "position": [
-      3.801619874359341,
-      0.971902055956833,
-      11.22292629894606
+      2.4821427094938286,
+      1.441314227660464,
+      8.208773625559111
     ],
-    "rotationY": 1.6,
-    "scale": 1.85,
-    "heightOffset": 0.7
+    "rotationY": 1.4,
+    "scale": 1.9,
+    "heightOffset": 0.95
   },
   {
     "id": "obj_1",
@@ -6948,54 +6958,6 @@ export const terrainData: TerrainData = {
     ],
     "rotationY": 0,
     "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_17",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      5.731105713727029,
-      0.6420342748944989,
-      8.724475411048687
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_18",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      4.224151834205477,
-      0.6695469702275911,
-      -9.5844738531014
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_19",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      8.962982227199701,
-      0.6270466570294904,
-      -8.040306545598895
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_20",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      6.770200706701326,
-      0.9790108762924135,
-      -8.25627503090993
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
     "heightOffset": 0
   },
   {
@@ -7095,6 +7057,54 @@ export const terrainData: TerrainData = {
     "heightOffset": 0
   },
   {
+    "id": "obj_17",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      5.731105713727029,
+      0.6420342748944989,
+      8.724475411048687
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_18",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      4.224151834205477,
+      0.6695469702275911,
+      -9.5844738531014
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_19",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      8.962982227199701,
+      0.6270466570294904,
+      -8.040306545598895
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_20",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      6.770200706701326,
+      0.9790108762924135,
+      -8.25627503090993
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
     "id": "obj_21",
     "modelPath": "/models/maya.glb",
     "position": [
@@ -7107,6 +7117,24 @@ export const terrainData: TerrainData = {
     "heightOffset": 1.5
   }
 ],
+  jake: {
+  "position": [
+    4.806547179756777,
+    0.7962473800729164,
+    -6.900930147358068
+  ],
+  "rotationY": 1.65,
+  "scale": 1
+},
+  icosahedron: {
+  "position": [
+    -4.895063873966187,
+    1.5400140247426641,
+    8.78975271614997
+  ],
+  "rotationY": 0,
+  "scale": 1
+},
   water: {
   "resolution": 426,
   "opacity": 1,

@@ -75,17 +75,29 @@ export class App {
     this.scene.add(this.stops.group);
 
     const jake = new Jake();
-    const jakeX = 3;
-    const jakeZ = 5;
-    const jakeY = island.getElevationAt(jakeX, jakeZ);
-    jake.group.position.set(jakeX, jakeY, jakeZ);
+    if (terrainData.jake) {
+      jake.group.position.set(...terrainData.jake.position);
+      jake.group.rotation.y = terrainData.jake.rotationY;
+      jake.group.scale.setScalar(terrainData.jake.scale ?? 1);
+    } else {
+      const jakeX = 3;
+      const jakeZ = 5;
+      const jakeY = island.getElevationAt(jakeX, jakeZ);
+      jake.group.position.set(jakeX, jakeY, jakeZ);
+    }
     this.scene.add(jake.group);
 
     const icosaedre = new Icosaedre();
-    const icosaedreX = 0;
-    const icosaedreZ = 6;
-    const icosaedreY = island.getElevationAt(icosaedreX, icosaedreZ) + 1;
-    icosaedre.group.position.set(icosaedreX, icosaedreY, icosaedreZ);
+    if (terrainData.icosahedron) {
+      icosaedre.group.position.set(...terrainData.icosahedron.position);
+      icosaedre.group.rotation.y = terrainData.icosahedron.rotationY;
+      icosaedre.group.scale.setScalar(terrainData.icosahedron.scale ?? 1);
+    } else {
+      const icosaedreX = 0;
+      const icosaedreZ = 6;
+      const icosaedreY = island.getElevationAt(icosaedreX, icosaedreZ) + 1;
+      icosaedre.group.position.set(icosaedreX, icosaedreY, icosaedreZ);
+    }
     this.scene.add(icosaedre.group);
 
     this.water = new Water({ ...terrainData.water, horizonColor: skyColor });
@@ -114,6 +126,7 @@ export class App {
     this.loop.add(grass);
     this.loop.add(jake);
     this.loop.add(this.stops);
+    this.loop.add(icosaedre);
     this.loop.setRenderFn(() => this.renderer.render(this.scene, this.camera));
 
     this.detachResize = attachResizeHandler(this.renderer, this.camera);

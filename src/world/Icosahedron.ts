@@ -36,7 +36,7 @@ const FACE_COLORS = [
     0x2d9fdf,
     0x89c5f4,
     0xcaff9e,
-    0x26273f,
+    0xffffd1,
     0xdd6d25,
     0xffd06f,
     0x8a4fc4,
@@ -47,7 +47,7 @@ const FACE_COLORS = [
     0x3f3a8f,
     0xa13c66,
     0xb9f58a,
-    0x222222,
+    0xb2fba5,
     0xffffff,
 ];
 
@@ -68,11 +68,14 @@ export class Icosaedre implements Updatable {
      * Update method for animations.
      */
     update(delta: number, elapsed: number): void {
-        // Idle animation: slight bobbing
-        const bob = Math.sin(elapsed * 2) * 0.05;
-        this.innerGroup.position.y = bob;
-        this.innerGroup.rotation.x = -0.32 + Math.sin(elapsed * 0.8) * 0.04;
-        this.innerGroup.rotation.y += delta * 0.35;
+        // Slow up and down movement (bobbing) on Y axis
+        this.innerGroup.position.y = Math.sin(elapsed * 1.0) * 0.1;
+
+        // Slow rotation on its own Y axis
+        this.innerGroup.rotation.y += delta * 0.2;
+
+        // Subtle tilt animation
+        this.innerGroup.rotation.x = -0.32 + Math.sin(elapsed * 0.5) * 0.02;
     }
 
     private buildIcosaedre() {

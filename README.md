@@ -155,11 +155,10 @@ keep droplets from skies
 add a big water bubble somewhere (see youtube tuto)
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
 Make sections text appear on apple like glass rounded panels
-demander à l'IA de générer un objet étoilé groupe avec des cubes threejs
+make the app faster/lighter
 
 
 
-constructor ? readonly ? private ? implements ? new ? void ? interface ? 
 
 
 
@@ -176,3 +175,33 @@ Hobbies : trumpet, travels, skateboard, football
 
 
 
+
+
+Shadows are bad for performances
+
+
+
+Meshy : convert 2D image to 3D models
+Sprite sheet AI : animate 2D image into multiple images to simulate movement
+iframe to render a 2D screen into a threejs 3D scene
+
+Tripo3D assets (tinyskies)
+https://polyhaven.com/
+Bruno Simon ressources
+ThreeJS Journey Selection
+Sketchfab 
+Poly pizza
+3D asset old (threes)
+Microsoft Trellis
+
+
+
+
+create a blender 3D scene of Les viviers camping
+
+
+
+Credits : 
+- Water shaders : Romain Hérault
+- 3D assets : poly pizza
+- Sky image : ChatGPT Image

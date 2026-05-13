@@ -1,13 +1,11 @@
 import * as THREE from 'three';
 import { Updatable } from '../types';
 
-/**
- * Jake character builder and manager.
- * Adapted from JavaScript to TypeScript.
- */
+
+
 export class Jake implements Updatable {
     readonly group: THREE.Group;
-    private innerGroup: THREE.Group;
+    // private innerGroup: THREE.Group;
 
     constructor() {
         this.group = new THREE.Group();
@@ -15,7 +13,7 @@ export class Jake implements Updatable {
 
         const parts = this.buildJake();
         this.group.add(parts.innerGroup);
-        this.innerGroup = parts.innerGroup;
+        // this.innerGroup = parts.innerGroup;
     }
 
     /**
@@ -23,8 +21,8 @@ export class Jake implements Updatable {
      */
     update(_delta: number, _elapsed: number): void {
         // Idle animation: slight bobbing
-        const bob = Math.sin(_elapsed * 2) * 0.05;
-        this.innerGroup.position.y = bob;
+        // const bob = Math.sin(_elapsed * 2) * 0.05;
+        // this.innerGroup.position.y = bob;
     }
 
     private createBox(w: number, h: number, d: number, color: number, options: {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { EditorApp, EditorMode } from './EditorApp';
 import type { BrushMode } from './TerrainBrush';
 import type { PlacedObject } from '../data/terrain';
+import type { SpecialObjectType } from './SpecialObjectMover';
 
 const AVAILABLE_MODELS = [
   { label: 'Pine', path: '/models/Pine.glb' },
@@ -24,6 +25,7 @@ export class EditorUI {
   private brushSection!: HTMLElement;
   private objectSection!: HTMLElement;
   private stopSection!: HTMLElement;
+  private specialSection!: HTMLElement;
   private waterSection!: HTMLElement;
   private environmentSection!: HTMLElement;
 
@@ -41,6 +43,7 @@ export class EditorUI {
     this.app.onModeChange = (mode) => this.onModeChange(mode);
     this.app.placer.onSelectionChange = (obj) => this.onObjectSelected(obj);
     this.app.stopper.onSelectionChange = (id) => this.onStopSelected(id);
+    this.app.specialMover.onSelectionChange = (type) => this.onSpecialSelected(type);
   }
 
   unmount(): void {
@@ -74,6 +77,10 @@ export class EditorUI {
     this.stopSection = this.buildStopSection();
     panel.appendChild(this.stopSection);
 
+    // ── Special section
+    this.specialSection = this.buildSpecialSection();
+    panel.appendChild(this.specialSection);
+
     // ── Water section
     this.waterSection = this.buildWaterSection();
     panel.appendChild(this.waterSection);
@@ -101,6 +108,7 @@ export class EditorUI {
       { id: 'sculpt', label: 'Sculpt', icon: '⛏' },
       { id: 'objects', label: 'Objects', icon: '📦' },
       { id: 'stops', label: 'Stops', icon: '◆' },
+      { id: 'special', label: 'Special', icon: '⭐' },
       { id: 'water', label: 'Water', icon: '🌊' },
       { id: 'environment', label: 'Env', icon: '☁️' },
     ];
@@ -273,6 +281,38 @@ export class EditorUI {
 
     const selInfo = el('div', 'ep-info ep-info--highlight');
     selInfo.id = 'ep-stop-info';
+    selInfo.textContent = 'Nothing selected';
+    sec.appendChild(selInfo);
+
+    return sec;
+  }
+
+  private buildSpecialSection(): HTMLElement {
+    const sec = el('div', 'ep-section');
+    sec.appendChild(sectionTitle('Special Objects'));
+
+    const hint = el('div', 'ep-info');
+    hint.innerHTML = 'Click Jake or the Icosahedron to select,<br>then drag to reposition them.';
+    sec.appendChild(hint);
+
+    sec.appendChild(slider({
+      label: 'Rotation Y',
+      min: 0, max: Math.PI * 2, step: 0.05,
+      value: 0,
+      fmt: (v) => `${Math.round(v * 180 / Math.PI)}°`,
+      onChange: (v) => { this.app.specialMover.setSelectedRotation(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Scale',
+      min: 0.1, max: 5, step: 0.05,
+      value: 1,
+      fmt: (v) => `×${v.toFixed(2)}`,
+      onChange: (v) => { this.app.specialMover.setSelectedScale(v); },
+    }));
+
+    const selInfo = el('div', 'ep-info ep-info--highlight');
+    selInfo.id = 'ep-special-info';
     selInfo.textContent = 'Nothing selected';
     sec.appendChild(selInfo);
 
@@ -495,6 +535,7 @@ export class EditorUI {
     this.brushSection.classList.toggle('ep-section--hidden', mode !== 'sculpt');
     this.objectSection.classList.toggle('ep-section--hidden', mode !== 'objects');
     this.stopSection.classList.toggle('ep-section--hidden', mode !== 'stops');
+    this.specialSection.classList.toggle('ep-section--hidden', mode !== 'special');
     this.waterSection.classList.toggle('ep-section--hidden', mode !== 'water');
     this.environmentSection.classList.toggle('ep-section--hidden', mode !== 'environment');
   }
@@ -511,6 +552,31 @@ export class EditorUI {
     const info = this.panel.querySelector<HTMLElement>('#ep-stop-info');
     if (!info) return;
     info.textContent = id ? `Selected: ${id}` : 'Nothing selected';
+  }
+
+  private onSpecialSelected(type: SpecialObjectType | null): void {
+    const info = this.panel.querySelector<HTMLElement>('#ep-special-info');
+    if (!info) return;
+    info.textContent = type ? `Selected: ${type}` : 'Nothing selected';
+
+    // Update rotation and scale sliders to match selected object
+    if (type) {
+      const rot = this.app.specialMover.getSelectedRotation();
+      const scale = this.app.specialMover.getSelectedScale();
+      
+      const sliders = this.specialSection.querySelectorAll<HTMLInputElement>('input[type="range"]');
+      const valEls = this.specialSection.querySelectorAll<HTMLElement>('.ep-value');
+      
+      if (sliders.length >= 2 && valEls.length >= 2) {
+        // Rotation
+        sliders[0].value = String(rot);
+        valEls[0].textContent = `${Math.round(rot * 180 / Math.PI)}°`;
+        
+        // Scale
+        sliders[1].value = String(scale);
+        valEls[1].textContent = `×${scale.toFixed(2)}`;
+      }
+    }
   }
 
   private setStatus(msg: string): void {
