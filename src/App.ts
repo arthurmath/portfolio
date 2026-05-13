@@ -14,6 +14,7 @@ import { Grass } from './world/Grass';
 import { Jake } from './world/Jake';
 import { Stops } from './world/Stops';
 import { WorldObjects } from './world/WorldObjects';
+import { Icosaedre } from './world/Icosahedron';
 
 import { DragPanControls } from './controls/DragPanControls';
 import { Picker } from './controls/Picker';
@@ -67,18 +68,25 @@ export class App {
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
 
-    const jake = new Jake();
-    const jakeX = 0;
-    const jakeZ = 5;
-    const jakeY = island.getElevationAt(jakeX, jakeZ);
-    jake.group.position.set(jakeX, jakeY, jakeZ);
-    this.scene.add(jake.group);
-
     const worldObjects = new WorldObjects(terrainData.objects, this.assets);
     this.scene.add(worldObjects.group);
 
     this.stops = new Stops(stops, this.assets, island);
     this.scene.add(this.stops.group);
+
+    const jake = new Jake();
+    const jakeX = 3;
+    const jakeZ = 5;
+    const jakeY = island.getElevationAt(jakeX, jakeZ);
+    jake.group.position.set(jakeX, jakeY, jakeZ);
+    this.scene.add(jake.group);
+
+    const icosaedre = new Icosaedre();
+    const icosaedreX = 0;
+    const icosaedreZ = 6;
+    const icosaedreY = island.getElevationAt(icosaedreX, icosaedreZ) + 1;
+    icosaedre.group.position.set(icosaedreX, icosaedreY, icosaedreZ);
+    this.scene.add(icosaedre.group);
 
     this.water = new Water({ ...terrainData.water, horizonColor: skyColor });
     this.water.setEnvironmentMap(sky.environmentMap);
