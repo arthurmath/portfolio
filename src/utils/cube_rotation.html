@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Three.js Cube Rotation Controller</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: sans-serif;
+            background-color: #ffffff;
+            color: #ffffff;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+            background: #222;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .value-display {
+            font-family: monospace;
+            color: #00ffcc;
+        }
+
+        #reset-btn {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        #reset-btn:hover {
+            background-color: #ff6666;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Cube Rotation Controller</h1>
+
+    <div id="canvas-container"></div>
+
+    <div class="controls">
+        <div class="control-group">
+            <label for="x-speed">X Axis Rotation Speed <span id="x-val" class="value-display">0.01</span></label>
+            <input type="range" id="x-speed" min="0" max="0.1" step="0.001" value="0.01">
+        </div>
+        <div class="control-group">
+            <label for="y-speed">Y Axis Rotation Speed <span id="y-val" class="value-display">0.01</span></label>
+            <input type="range" id="y-speed" min="0" max="0.1" step="0.001" value="0.01">
+        </div>
+        <div class="control-group">
+            <label for="z-speed">Z Axis Rotation Speed <span id="z-val" class="value-display">0.00</span></label>
+            <input type="range" id="z-speed" min="0" max="0.1" step="0.001" value="0">
+        </div>
+        <button id="reset-btn">Reset Cube</button>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        // Scene setup
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color('#d8d8d8');
+        const camera = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // Cube setup
+        const geometry = new THREE.BoxGeometry(1, 1, 1);
+        const material = new THREE.MeshPhongMaterial({
+            color: 0x00ffcc,
+            shininess: 100
+        });
+        const cube = new THREE.Mesh(geometry, material);
+        scene.add(cube);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404040);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0xffffff, 100);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        camera.position.z = 3;
+
+        // Rotation speeds
+        const speeds = {
+            x: 0.01,
+            y: 0.01,
+            z: 0
+        };
+
+        // UI Elements
+        const xSlider = document.getElementById('x-speed');
+        const ySlider = document.getElementById('y-speed');
+        const zSlider = document.getElementById('z-speed');
+
+        const xVal = document.getElementById('x-val');
+        const yVal = document.getElementById('y-val');
+        const zVal = document.getElementById('z-val');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Event Listeners
+        resetBtn.addEventListener('click', () => {
+            // Reset rotation
+            cube.rotation.set(0, 0, 0);
+
+            // Reset speeds
+            speeds.x = 0;
+            speeds.y = 0;
+            speeds.z = 0;
+
+            // Reset UI
+            xSlider.value = 0;
+            ySlider.value = 0;
+            zSlider.value = 0;
+
+            xVal.textContent = "0.000";
+            yVal.textContent = "0.000";
+            zVal.textContent = "0.000";
+        });
+
+        xSlider.addEventListener('input', (e) => {
+            speeds.x = parseFloat(e.target.value);
+            xVal.textContent = speeds.x.toFixed(3);
+        });
+
+        ySlider.addEventListener('input', (e) => {
+            speeds.y = parseFloat(e.target.value);
+            yVal.textContent = speeds.y.toFixed(3);
+        });
+
+        zSlider.addEventListener('input', (e) => {
+            speeds.z = parseFloat(e.target.value);
+            zVal.textContent = speeds.z.toFixed(3);
+        });
+
+        // Handle window resize for the container
+        window.addEventListener('resize', () => {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            renderer.setSize(width, height);
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+        });
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            cube.rotation.x += speeds.x;
+            cube.rotation.y += speeds.y;
+            cube.rotation.z += speeds.z;
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>

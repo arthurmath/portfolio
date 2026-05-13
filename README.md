@@ -19,7 +19,7 @@ Other scripts:
 ```bash
 npm run build      # type-check + production build into ./dist
 npm run preview    # serve the production build locally
-npm run typecheck  # tsc --noEmit
+npm run typecheck  # Static Type Validation
 ```
 
 ## Controls
@@ -40,8 +40,8 @@ npm run typecheck  # tsc --noEmit
 ├── tsconfig.json
 ├── vite.config.ts
 ├── public/
-│   ├── models/         # drop GLB files here (poly-pizza.com etc.)
-│   └── images/         # popup illustrations
+│   ├── models/         # GLB files here (poly-pizza.com etc.)
+│   └── images/         # Sky & popup illustrations
 └── src/
     ├── main.ts                   # entry; boots the App
     ├── App.ts                    # wires renderer, scene, world, controls, UI
@@ -128,17 +128,6 @@ focusPos = markerPosition + viewDir * 7
 - Materials are mostly `MeshLambertMaterial` with `flatShading: true` for
   the low-poly look.
 
-## Tweaking the scene
-
-| What                       | Where                                           |
-| -------------------------- | ----------------------------------------------- |
-| Sky / fog colors           | [`src/world/Sky.ts`](src/world/Sky.ts)          |
-| Island geometry, hills     | [`src/world/Island.ts`](src/world/Island.ts)    |
-| Water color & wave amount  | [`src/world/Water.ts`](src/world/Water.ts)      |
-| Grass density & blade size | [`src/world/Grass.ts`](src/world/Grass.ts)      |
-| Camera home pose & FOV     | [`src/core/Camera.ts`](src/core/Camera.ts)      |
-| Pan/zoom limits, damping   | [`src/App.ts`](src/App.ts) (passed to controls) |
-| Popup styling              | [`src/ui/popup.css`](src/ui/popup.css)          |
 
 
 
@@ -151,10 +140,13 @@ focusPos = markerPosition + viewDir * 7
 
 # Todo :
 
+Don't have to click on octogons, but glass panels should appear by themself if I'm close enought
+Make sections text appear on apple glass like rounded panels
+textures on the moutains
 keep droplets from skies
-add a big water bubble somewhere (see youtube tuto)
+create the camera path linked to scroll
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
-Make sections text appear on apple like glass rounded panels
+add a big water bubble somewhere (see youtube tuto)
 make the app faster/lighter
 
 
@@ -181,6 +173,12 @@ Shadows are bad for performances
 
 
 
+Credits : 
+- Water shaders : Romain Hérault
+- 3D assets : poly pizza
+- Sky image : ChatGPT Image
+
+
 Meshy : convert 2D image to 3D models
 Sprite sheet AI : animate 2D image into multiple images to simulate movement
 iframe to render a 2D screen into a threejs 3D scene
@@ -195,13 +193,4 @@ Poly pizza
 Microsoft Trellis
 
 
-
-
 create a blender 3D scene of Les viviers camping
-
-
-
-Credits : 
-- Water shaders : Romain Hérault
-- 3D assets : poly pizza
-- Sky image : ChatGPT Image

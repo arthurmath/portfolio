@@ -8,6 +8,7 @@ const AVAILABLE_MODELS = [
   { label: 'Pine', path: '/models/Pine.glb' },
   { label: 'Tree', path: '/models/Tree.glb' },
   { label: 'Tree (curved)', path: '/models/Tree_curved.glb' },
+  { label: 'Palm Tree', path: '/models/Palm_Tree.glb' },
   { label: 'Maya', path: '/models/maya.glb' },
   { label: 'Osselait', path: '/models/Osselait.glb' },
 ];
@@ -563,15 +564,15 @@ export class EditorUI {
     if (type) {
       const rot = this.app.specialMover.getSelectedRotation();
       const scale = this.app.specialMover.getSelectedScale();
-      
+
       const sliders = this.specialSection.querySelectorAll<HTMLInputElement>('input[type="range"]');
       const valEls = this.specialSection.querySelectorAll<HTMLElement>('.ep-value');
-      
+
       if (sliders.length >= 2 && valEls.length >= 2) {
         // Rotation
         sliders[0].value = String(rot);
         valEls[0].textContent = `${Math.round(rot * 180 / Math.PI)}°`;
-        
+
         // Scale
         sliders[1].value = String(scale);
         valEls[1].textContent = `×${scale.toFixed(2)}`;

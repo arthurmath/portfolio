@@ -24,9 +24,9 @@ export const stops: Section[] = [
     "id": "jobs",
     "title": "Jobs",
     "position": [
-      -1.9218194824878871,
+      -1.9420672379269739,
       0.6,
-      9.71226605451881
+      -8.978131238122895
     ],
     "focusPos": [
       1.85,
@@ -43,9 +43,9 @@ export const stops: Section[] = [
     "id": "dev_projects",
     "title": "Dev Projects",
     "position": [
-      6.046924539011563,
+      4.961997922001395,
       0.6,
-      5.570785580034618
+      -4.783102621798712
     ],
     "focusPos": [
       8.35,
@@ -62,9 +62,9 @@ export const stops: Section[] = [
     "id": "skills",
     "title": "Skills",
     "position": [
-      8.345486995526127,
+      3.1476590887482914,
       0.6,
-      -4.243879380765844
+      3.8641940128471486
     ],
     "focusPos": [
       9.85,
@@ -81,9 +81,9 @@ export const stops: Section[] = [
     "id": "other_projects",
     "title": "Other Projects",
     "position": [
-      0.5076374378438686,
+      -0.7643051451662899,
       0.6,
-      -9.376048467322722
+      10.246147615080895
     ],
     "focusPos": [
       5.35,

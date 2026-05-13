@@ -69,13 +69,14 @@ export class Icosaedre implements Updatable {
      */
     update(delta: number, elapsed: number): void {
         // Slow up and down movement (bobbing) on Y axis
-        this.innerGroup.position.y = Math.sin(elapsed * 1.0) * 0.1;
+        this.innerGroup.position.y = Math.sin(elapsed * 1.0) * 0.2;
 
-        // Slow rotation on its own Y axis
-        this.innerGroup.rotation.y += delta * 0.2;
+        // Slow rotation on X and Y axes
+        this.innerGroup.rotation.x += delta * 0.3;
+        this.innerGroup.rotation.y += delta * 0.3;
 
-        // Subtle tilt animation
-        this.innerGroup.rotation.x = -0.32 + Math.sin(elapsed * 0.5) * 0.02;
+        // Subtle tilt
+        // this.innerGroup.rotation.x = -0.32 + Math.sin(elapsed * 0.5) * 0.02;
     }
 
     private buildIcosaedre() {
