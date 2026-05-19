@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 
 import { createRenderer, attachResizeHandler } from './core/Renderer';
-import { createCamera, ISLAND_CENTER } from './core/Camera';
+import { createCamera } from './core/Camera';
 import { Loop } from './core/Loop';
 import { AssetLoader } from './utils/AssetLoader';
 
@@ -16,7 +16,6 @@ import { Stops } from './world/Stops';
 import { WorldObjects } from './world/WorldObjects';
 import { Icosaedre } from './world/Icosahedron';
 
-import { DragPanControls } from './controls/DragPanControls';
 import { Picker } from './controls/Picker';
 
 import { Popup } from './ui/Popup';
@@ -37,7 +36,12 @@ export class App {
   private readonly water: Water;
   private readonly stops: Stops;
 
-  private readonly controls: DragPanControls;
+  private scrollProgress = 0;
+  private targetScrollProgress = 0;
+  private pathPositionsCurve: THREE.CatmullRomCurve3 | null = null;
+  private pathLookAtsCurve: THREE.CatmullRomCurve3 | null = null;
+  private isPopupOpen = false;
+
   private readonly picker: Picker;
   private readonly popup: Popup;
 
@@ -108,10 +112,16 @@ export class App {
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
 
-    this.controls = new DragPanControls(this.camera, this.canvas, {
-      pivot: new THREE.Vector3(ISLAND_CENTER[0], ISLAND_CENTER[1], ISLAND_CENTER[2]),
-      panLimit: terrainData.panLimit ?? 8,
-    });
+    const path = terrainData.cameraPath || [];
+    if (path.length > 1) {
+      this.pathPositionsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.position)));
+      this.pathLookAtsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.lookAt)));
+      const pos = this.pathPositionsCurve.getPoint(0);
+      const lookAt = this.pathLookAtsCurve.getPoint(0);
+      this.camera.position.copy(pos);
+      this.camera.lookAt(lookAt);
+    }
+    this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
 
     this.picker = new Picker(this.camera, this.canvas);
     this.picker.setTargets(this.stops.pickables);
@@ -121,12 +131,24 @@ export class App {
     this.popup.onClose = this.handlePopupClosed;
 
     this.loop.add(sky);
-    this.loop.add(this.controls);
     this.loop.add(this.water);
     this.loop.add(grass);
     this.loop.add(jake);
     this.loop.add(this.stops);
     this.loop.add(icosaedre);
+
+    this.loop.add({
+      update: (dt: number) => {
+        if (!this.flying && !this.isPopupOpen && this.pathPositionsCurve && this.pathLookAtsCurve) {
+          this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * Math.min(1, dt * 5);
+          const pos = this.pathPositionsCurve.getPoint(this.scrollProgress);
+          const lookAt = this.pathLookAtsCurve.getPoint(this.scrollProgress);
+          this.camera.position.copy(pos);
+          this.camera.lookAt(lookAt);
+        }
+      }
+    });
+
     this.loop.setRenderFn(() => this.renderer.render(this.scene, this.camera));
 
     this.detachResize = attachResizeHandler(this.renderer, this.camera);
@@ -138,13 +160,20 @@ export class App {
 
   dispose(): void {
     this.loop.stop();
-    this.controls.dispose();
     this.picker.dispose();
     this.popup.dispose();
     this.detachResize();
+    this.canvas.removeEventListener('wheel', this.handleWheel);
     gsap.killTweensOf(this.camera.position);
     this.renderer.dispose();
   }
+
+  private readonly handleWheel = (e: WheelEvent): void => {
+    e.preventDefault();
+    if (this.flying || this.isPopupOpen) return;
+    this.targetScrollProgress -= e.deltaY * 0.0001; // reduced scroll sensitivity
+    this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
+  };
 
   private readonly handleStopClicked = (id: string): void => {
     if (this.flying) return;
@@ -152,7 +181,6 @@ export class App {
     if (!section) return;
 
     this.flying = true;
-    this.controls.enabled = false;
     gsap.killTweensOf(this.camera.position);
     gsap.to(this.camera.position, {
       x: section.focusPos[0],
@@ -162,6 +190,7 @@ export class App {
       ease: 'power2.inOut',
       onComplete: () => {
         this.flying = false;
+        this.isPopupOpen = true;
         this.popup.open(section);
       },
     });
@@ -169,7 +198,8 @@ export class App {
 
   private readonly handlePopupClosed = (): void => {
     if (this.flying) return;
-    this.controls.syncFromCamera();
-    this.controls.enabled = true;
+    this.isPopupOpen = false;
+    // Animate back to the path would be nice, but for now we just let the 
+    // scroll tick re-position the camera on the next frame.
   };
 }

@@ -15,7 +15,7 @@ export function createCamera(): THREE.PerspectiveCamera {
     40,
     window.innerWidth / window.innerHeight,
     0.1,
-    500,
+    50000,
   );
   camera.position.set(HOME_POS[0], HOME_POS[1], HOME_POS[2]);
   camera.lookAt(ISLAND_CENTER[0], ISLAND_CENTER[1], ISLAND_CENTER[2]);

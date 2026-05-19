@@ -92,7 +92,7 @@ export const stops: Section[] = [
     ],
     "color": 16742340,
     "content": {
-      "text": "Group theory paper, philosophical essay on the philosophy of mind, AI consciousness company talk."
+      "text": "Contact: arthur.mathorel@gmail.com, LinkedIn, Github"
     },
     "modelPath": null
   }

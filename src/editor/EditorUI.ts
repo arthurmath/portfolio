@@ -27,6 +27,7 @@ export class EditorUI {
   private objectSection!: HTMLElement;
   private stopSection!: HTMLElement;
   private specialSection!: HTMLElement;
+  private cameraPathSection!: HTMLElement;
   private waterSection!: HTMLElement;
   private environmentSection!: HTMLElement;
 
@@ -45,6 +46,7 @@ export class EditorUI {
     this.app.placer.onSelectionChange = (obj) => this.onObjectSelected(obj);
     this.app.stopper.onSelectionChange = (id) => this.onStopSelected(id);
     this.app.specialMover.onSelectionChange = (type) => this.onSpecialSelected(type);
+    this.app.pathMover.onSelectionChange = (index, type) => this.onPathPointSelected(index, type);
   }
 
   unmount(): void {
@@ -82,6 +84,10 @@ export class EditorUI {
     this.specialSection = this.buildSpecialSection();
     panel.appendChild(this.specialSection);
 
+    // ── Camera Path section
+    this.cameraPathSection = this.buildCameraPathSection();
+    panel.appendChild(this.cameraPathSection);
+
     // ── Water section
     this.waterSection = this.buildWaterSection();
     panel.appendChild(this.waterSection);
@@ -110,6 +116,7 @@ export class EditorUI {
       { id: 'objects', label: 'Objects', icon: '📦' },
       { id: 'stops', label: 'Stops', icon: '◆' },
       { id: 'special', label: 'Special', icon: '⭐' },
+      { id: 'camerapath', label: 'Camera', icon: '🎥' },
       { id: 'water', label: 'Water', icon: '🌊' },
       { id: 'environment', label: 'Env', icon: '☁️' },
     ];
@@ -314,6 +321,50 @@ export class EditorUI {
 
     const selInfo = el('div', 'ep-info ep-info--highlight');
     selInfo.id = 'ep-special-info';
+    selInfo.textContent = 'Nothing selected';
+    sec.appendChild(selInfo);
+
+    return sec;
+  }
+
+  private buildCameraPathSection(): HTMLElement {
+    const sec = el('div', 'ep-section');
+    sec.appendChild(sectionTitle('Camera Path'));
+
+    const hint = el('div', 'ep-info');
+    hint.innerHTML = 'Drag green/red points to edit X/Z.<br>Use slider for Y height.';
+    sec.appendChild(hint);
+
+    const actRow = el('div', 'ep-btn-row');
+    const addBtn = el('button', 'ep-chip');
+    addBtn.textContent = '＋ Add Point at Camera';
+    addBtn.addEventListener('click', () => {
+      const pos = this.app.camera.position;
+      const target = new THREE.Vector3();
+      this.app.camera.getWorldDirection(target);
+      target.multiplyScalar(5).add(pos);
+      this.app.pathMover.addPoint([pos.x, pos.y, pos.z], [target.x, target.y, target.z]);
+    });
+    actRow.appendChild(addBtn);
+
+    const delBtn = el('button', 'ep-chip ep-chip--danger');
+    delBtn.textContent = '✕ Delete Selected';
+    delBtn.addEventListener('click', () => {
+      this.app.pathMover.deleteSelected();
+    });
+    actRow.appendChild(delBtn);
+    sec.appendChild(actRow);
+
+    sec.appendChild(slider({
+      label: 'Height (Y)',
+      min: -20, max: 20, step: 0.5,
+      value: 0,
+      fmt: (v) => `${v.toFixed(1)} u`,
+      onChange: (v) => { this.app.pathMover.updateSelectedY(v); },
+    }));
+
+    const selInfo = el('div', 'ep-info ep-info--highlight');
+    selInfo.id = 'ep-cam-info';
     selInfo.textContent = 'Nothing selected';
     sec.appendChild(selInfo);
 
@@ -537,6 +588,7 @@ export class EditorUI {
     this.objectSection.classList.toggle('ep-section--hidden', mode !== 'objects');
     this.stopSection.classList.toggle('ep-section--hidden', mode !== 'stops');
     this.specialSection.classList.toggle('ep-section--hidden', mode !== 'special');
+    this.cameraPathSection.classList.toggle('ep-section--hidden', mode !== 'camerapath');
     this.waterSection.classList.toggle('ep-section--hidden', mode !== 'water');
     this.environmentSection.classList.toggle('ep-section--hidden', mode !== 'environment');
   }
@@ -576,6 +628,23 @@ export class EditorUI {
         // Scale
         sliders[1].value = String(scale);
         valEls[1].textContent = `×${scale.toFixed(2)}`;
+      }
+    }
+  }
+
+  private onPathPointSelected(index: number | null, type: 'position' | 'lookAt' | null): void {
+    const info = this.panel.querySelector<HTMLElement>('#ep-cam-info');
+    if (!info) return;
+    info.textContent = index !== null ? `Selected: Point ${index} (${type})` : 'Nothing selected';
+
+    if (index !== null && type !== null) {
+      const p = this.app.pathMover.getPoints()[index][type];
+      const sliders = this.cameraPathSection.querySelectorAll<HTMLInputElement>('input[type="range"]');
+      const valEls = this.cameraPathSection.querySelectorAll<HTMLElement>('.ep-value');
+      
+      if (sliders.length >= 1 && valEls.length >= 1) {
+        sliders[0].value = String(p[1]);
+        valEls[0].textContent = `${p[1].toFixed(1)} u`;
       }
     }
   }

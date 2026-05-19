@@ -19,13 +19,14 @@ import { TerrainBrush } from './TerrainBrush';
 import { ObjectPlacer } from './ObjectPlacer';
 import { StopMover } from './StopMover';
 import { SpecialObjectMover } from './SpecialObjectMover';
+import { CameraPathMover } from './CameraPathMover';
 
 import { stops as stopsData } from '../data/stops';
 import { terrainData } from '../data/terrain';
 import type { Section } from '../types';
 import type { PlacedObject } from '../data/terrain';
 
-export type EditorMode = 'view' | 'sculpt' | 'objects' | 'stops' | 'water' | 'environment' | 'special';
+export type EditorMode = 'view' | 'sculpt' | 'objects' | 'stops' | 'water' | 'environment' | 'special' | 'camerapath';
 
 export class EditorApp {
   private readonly canvas: HTMLCanvasElement;
@@ -48,6 +49,7 @@ export class EditorApp {
   readonly placer: ObjectPlacer;
   readonly stopper: StopMover;
   readonly specialMover: SpecialObjectMover;
+  readonly pathMover: CameraPathMover;
 
   private _mode: EditorMode = 'view';
   onModeChange?: (mode: EditorMode) => void;
@@ -126,7 +128,9 @@ export class EditorApp {
     // Start in view mode (left-click rotates). Tool modes switch to right-click.
     this.controls = new DragPanControls(this.camera, this.canvas, {
       pivot: new THREE.Vector3(ISLAND_CENTER[0], ISLAND_CENTER[1], ISLAND_CENTER[2]),
-      panLimit: terrainData.panLimit ?? 14,
+      panLimit: Infinity,
+      minDistance: 0.01,
+      maxDistance: Infinity,
       rotateButton: 0,
     });
 
@@ -148,6 +152,11 @@ export class EditorApp {
       this.jake, this.icosahedron,
     );
 
+    this.pathMover = new CameraPathMover(
+      this.camera, this.canvas, this.scene,
+      terrainData.cameraPath || []
+    );
+
     this.loop.add(this.controls);
     this.loop.add(this.water);
     this.loop.add(this.grass);
@@ -167,6 +176,7 @@ export class EditorApp {
     this.placer.setActive(false);
     this.stopper.setActive(false);
     this.specialMover.setActive(false);
+    this.pathMover.setActive(false);
 
     this._mode = mode;
 
@@ -178,6 +188,7 @@ export class EditorApp {
       case 'objects': this.placer.setActive(true); break;
       case 'stops': this.stopper.setActive(true); break;
       case 'special': this.specialMover.setActive(true); break;
+      case 'camerapath': this.pathMover.setActive(true); break;
     }
 
     this.onModeChange?.(mode);
@@ -269,6 +280,10 @@ export class EditorApp {
       `    fresnelScale: number;`,
       `    fresnelPower: number;`,
       `  };`,
+      `  cameraPath?: {`,
+      `    position: Vec3;`,
+      `    lookAt: Vec3;`,
+      `  }[];`,
       `  skyColor?: string;`,
       `  fogDensity?: number;`,
       `  panLimit?: number;`,
@@ -289,6 +304,7 @@ export class EditorApp {
         scale: this.icosahedron.group.scale.x,
       }, null, 2)},`,
       `  water: ${JSON.stringify(this.exportWaterData(), null, 2)},`,
+      `  cameraPath: ${JSON.stringify(this.pathMover.getPoints(), null, 2)},`,
       `  skyColor: ${JSON.stringify(skyColor)},`,
       `  fogDensity: ${fogDensity},`,
       `  panLimit: ${panLimit},`,
@@ -330,6 +346,7 @@ export class EditorApp {
     this.placer.dispose();
     this.stopper.dispose();
     this.specialMover.dispose();
+    this.pathMover.dispose();
     this.detachResize();
     this.renderer.dispose();
   }

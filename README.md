@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Then open <http://localhost:5173/>.
+Then open <http://localhost:5175/>.
 
 Other scripts:
 
@@ -141,14 +141,13 @@ focusPos = markerPosition + viewDir * 7
 # Todo :
 
 Don't have to click on octogons, but glass panels should appear by themself if I'm close enought
-Make sections text appear on apple glass like rounded panels
-textures on the moutains
-keep droplets from skies
-create the camera path linked to scroll
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
+Make sections text appear on apple glass like rounded panels
+keep droplets from skies
 add a big water bubble somewhere (see youtube tuto)
+textures on the moutains
 make the app faster/lighter
-
+publier sur x et tagger threejs
 
 
 
@@ -174,7 +173,7 @@ Shadows are bad for performances
 
 
 Credits : 
-- Water shaders : Romain Hérault
+- Water shader : Romain Hérault
 - 3D assets : poly pizza
 - Sky image : ChatGPT Image
 
