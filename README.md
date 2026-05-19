@@ -143,7 +143,6 @@ focusPos = markerPosition + viewDir * 7
 Don't have to click on octogons, but glass panels should appear by themself if I'm close enought
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
 Make sections text appear on apple glass like rounded panels
-keep droplets from skies
 add a big water bubble somewhere (see youtube tuto)
 textures on the moutains
 make the app faster/lighter

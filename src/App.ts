@@ -15,6 +15,7 @@ import { Jake } from './world/Jake';
 import { Stops } from './world/Stops';
 import { WorldObjects } from './world/WorldObjects';
 import { Icosaedre } from './world/Icosahedron';
+import { RainOverlay } from './world/Rain';
 
 import { Picker } from './controls/Picker';
 
@@ -35,6 +36,7 @@ export class App {
 
   private readonly water: Water;
   private readonly stops: Stops;
+  private readonly rainOverlay: RainOverlay;
 
   private scrollProgress = 0;
   private targetScrollProgress = 0;
@@ -46,6 +48,8 @@ export class App {
   private readonly popup: Popup;
 
   private flying = false;
+  private wasUnderwater = true;
+  private dropletTimer = 0;
   private detachResize: () => void = () => { };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -112,6 +116,8 @@ export class App {
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
 
+    this.rainOverlay = new RainOverlay();
+
     const path = terrainData.cameraPath || [];
     if (path.length > 1) {
       this.pathPositionsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.position)));
@@ -146,10 +152,28 @@ export class App {
           this.camera.position.copy(pos);
           this.camera.lookAt(lookAt);
         }
+
+        const isUnderwater = this.camera.position.y < 0;
+        if (this.wasUnderwater && !isUnderwater) {
+          // Camera came out of the water
+          this.dropletTimer = 2.0;
+        }
+        this.wasUnderwater = isUnderwater;
+
+        if (this.dropletTimer > 0) {
+          this.dropletTimer -= dt;
+        }
+
+        // Fade out droplets over the last 2 seconds
+        const rainWeight = Math.max(0, Math.min(1, this.dropletTimer / 2.0));
+        this.rainOverlay.update(dt, rainWeight);
       }
     });
 
-    this.loop.setRenderFn(() => this.renderer.render(this.scene, this.camera));
+    this.loop.setRenderFn(() => {
+      this.renderer.render(this.scene, this.camera);
+      this.rainOverlay.render(this.renderer);
+    });
 
     this.detachResize = attachResizeHandler(this.renderer, this.camera);
   }
@@ -165,6 +189,7 @@ export class App {
     this.detachResize();
     this.canvas.removeEventListener('wheel', this.handleWheel);
     gsap.killTweensOf(this.camera.position);
+    this.rainOverlay.dispose();
     this.renderer.dispose();
   }
 
