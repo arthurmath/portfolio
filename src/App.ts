@@ -156,7 +156,7 @@ export class App {
         const isUnderwater = this.camera.position.y < 0;
         if (this.wasUnderwater && !isUnderwater) {
           // Camera came out of the water
-          this.dropletTimer = 2.0;
+          this.dropletTimer = 4.0;
         }
         this.wasUnderwater = isUnderwater;
 
@@ -164,8 +164,8 @@ export class App {
           this.dropletTimer -= dt;
         }
 
-        // Fade out droplets over the last 2 seconds
-        const rainWeight = Math.max(0, Math.min(1, this.dropletTimer / 2.0));
+        // Rain duration: Fade out droplets over the last 2 seconds
+        const rainWeight = Math.max(0, Math.min(1, this.dropletTimer / 3.0));
         this.rainOverlay.update(dt, rainWeight);
       }
     });
@@ -196,7 +196,7 @@ export class App {
   private readonly handleWheel = (e: WheelEvent): void => {
     e.preventDefault();
     if (this.flying || this.isPopupOpen) return;
-    this.targetScrollProgress -= e.deltaY * 0.0001; // reduced scroll sensitivity
+    this.targetScrollProgress -= e.deltaY * 0.00005; // reduced scroll sensitivity
     this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
   };
 

@@ -11,6 +11,7 @@ export class Sky implements Updatable {
   readonly texture: THREE.Texture;
   readonly environmentMap: THREE.CubeTexture;
 
+  private readonly topDisc: THREE.Mesh;
   private readonly cubeRenderTarget: THREE.WebGLCubeRenderTarget;
   private readonly cubeCamera: THREE.CubeCamera;
   private frameIndex = 0;
@@ -20,6 +21,7 @@ export class Sky implements Updatable {
     private scene: THREE.Scene,
     private renderer: THREE.WebGLRenderer,
     initialColor: string = '#ffffff',
+    topRotation: number = 300,
   ) {
     // 1. Load the texture for the cylinder mesh
     const textureLoader = new THREE.TextureLoader();
@@ -36,6 +38,25 @@ export class Sky implements Updatable {
 
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.name = 'SkyCylinder';
+
+    // // Create top and bottom discs with the same sky texture
+    // const discGeo = new THREE.CircleGeometry(400, 64);
+    // const discMat = new THREE.MeshBasicMaterial({
+    //   map: this.texture,
+    //   side: THREE.DoubleSide,
+    //   fog: false,
+    // });
+
+    // this.topDisc = new THREE.Mesh(discGeo, discMat);
+    // this.topDisc.position.y = 300;
+    // this.topDisc.rotation.x = Math.PI / 2;
+    // this.topDisc.rotation.z = topRotation;
+    // this.mesh.add(this.topDisc);
+
+    // const bottomDisc = new THREE.Mesh(discGeo, discMat);
+    // bottomDisc.position.y = -300;
+    // bottomDisc.rotation.x = Math.PI / 2;
+    // this.mesh.add(bottomDisc);
 
     // 3. A live cube render target used by the water shader for reflections.
     //    The cube camera is repositioned every frame to the mirror image of the
@@ -64,6 +85,14 @@ export class Sky implements Updatable {
 
   setBackgroundColor(color: string): void {
     this.scene.background = new THREE.Color(color);
+  }
+
+  get topRotation(): number {
+    return this.topDisc.rotation.z;
+  }
+
+  set topRotation(angle: number) {
+    this.topDisc.rotation.z = angle;
   }
 
   update(_delta: number, _elapsed: number): void {
