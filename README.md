@@ -139,7 +139,8 @@ focusPos = markerPosition + viewDir * 7
 
 
 # Todo :
-turn rolled image 180°
+bug orientation camero 2 premiers checkpoints
+bug cercle bleu foncé sur les bords de l'eau dans App mais pas dans AppEditor
 Ajouter un déplacement de l'image qui suit la sourie
 Don't have to click on octogons, but glass panels should appear by themself if I'm close enought
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil

@@ -64,9 +64,7 @@ export class App {
 
     for (const light of createLights()) this.scene.add(light);
 
-    const savedDeltas = Object.keys(terrainData.sculptDeltas).length > 0
-      ? terrainData.sculptDeltas
-      : undefined;
+    const savedDeltas = Object.keys(terrainData.sculptDeltas).length > 0 ? terrainData.sculptDeltas : undefined;
     const island = new Island(terrainData.seed, savedDeltas);
     this.scene.add(island.group);
 
@@ -83,29 +81,15 @@ export class App {
     this.scene.add(this.stops.group);
 
     const jake = new Jake();
-    if (terrainData.jake) {
-      jake.group.position.set(...terrainData.jake.position);
-      jake.group.rotation.y = terrainData.jake.rotationY;
-      jake.group.scale.setScalar(terrainData.jake.scale ?? 1);
-    } else {
-      const jakeX = 3;
-      const jakeZ = 5;
-      const jakeY = island.getElevationAt(jakeX, jakeZ);
-      jake.group.position.set(jakeX, jakeY, jakeZ);
-    }
+    jake.group.position.set(...terrainData.jake.position);
+    jake.group.rotation.y = terrainData.jake.rotationY;
+    jake.group.scale.setScalar(terrainData.jake.scale ?? 1);
     this.scene.add(jake.group);
 
     const icosaedre = new Icosaedre();
-    if (terrainData.icosahedron) {
-      icosaedre.group.position.set(...terrainData.icosahedron.position);
-      icosaedre.group.rotation.y = terrainData.icosahedron.rotationY;
-      icosaedre.group.scale.setScalar(terrainData.icosahedron.scale ?? 1);
-    } else {
-      const icosaedreX = 0;
-      const icosaedreZ = 6;
-      const icosaedreY = island.getElevationAt(icosaedreX, icosaedreZ) + 1;
-      icosaedre.group.position.set(icosaedreX, icosaedreY, icosaedreZ);
-    }
+    icosaedre.group.position.set(...terrainData.icosahedron.position);
+    icosaedre.group.rotation.y = terrainData.icosahedron.rotationY;
+    icosaedre.group.scale.setScalar(terrainData.icosahedron.scale ?? 1);
     this.scene.add(icosaedre.group);
 
     this.water = new Water({ ...terrainData.water, horizonColor: skyColor });
@@ -196,7 +180,7 @@ export class App {
   private readonly handleWheel = (e: WheelEvent): void => {
     e.preventDefault();
     if (this.flying || this.isPopupOpen) return;
-    this.targetScrollProgress -= e.deltaY * 0.00005; // reduced scroll sensitivity
+    this.targetScrollProgress -= e.deltaY * 0.00004; // reduced scroll sensitivity
     this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
   };
 

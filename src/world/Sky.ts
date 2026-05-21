@@ -11,7 +11,7 @@ export class Sky implements Updatable {
   readonly texture: THREE.Texture;
   readonly environmentMap: THREE.CubeTexture;
 
-  private readonly topDisc: THREE.Mesh;
+  // private readonly topDisc: THREE.Mesh;
   private readonly cubeRenderTarget: THREE.WebGLCubeRenderTarget;
   private readonly cubeCamera: THREE.CubeCamera;
   private frameIndex = 0;
@@ -21,7 +21,8 @@ export class Sky implements Updatable {
     private scene: THREE.Scene,
     private renderer: THREE.WebGLRenderer,
     initialColor: string = '#ffffff',
-    topRotation: number = 300,
+    // topRotation: number = 0,
+    cylinderRotation: number = 180,
   ) {
     // 1. Load the texture for the cylinder mesh
     const textureLoader = new THREE.TextureLoader();
@@ -38,6 +39,7 @@ export class Sky implements Updatable {
 
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.name = 'SkyCylinder';
+    this.mesh.rotation.y = cylinderRotation;
 
     // // Create top and bottom discs with the same sky texture
     // const discGeo = new THREE.CircleGeometry(400, 64);
@@ -87,12 +89,20 @@ export class Sky implements Updatable {
     this.scene.background = new THREE.Color(color);
   }
 
-  get topRotation(): number {
-    return this.topDisc.rotation.z;
+  // get topRotation(): number {
+  //   return this.topDisc.rotation.z;
+  // }
+
+  // set topRotation(angle: number) {
+  //   this.topDisc.rotation.z = angle;
+  // }
+
+  get cylinderRotation(): number {
+    return this.mesh.rotation.y;
   }
 
-  set topRotation(angle: number) {
-    this.topDisc.rotation.z = angle;
+  set cylinderRotation(angle: number) {
+    this.mesh.rotation.y = angle;
   }
 
   update(_delta: number, _elapsed: number): void {

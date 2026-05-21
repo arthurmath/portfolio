@@ -1,32 +1,35 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-    <meta name="theme-color" content="#7ec6ff" />
-    <title>Arthur Mathorel — Island Portfolio</title>
-    <link rel="stylesheet" href="/src/style.css" />
-    <link rel="stylesheet" href="/src/ui/popup.css" />
-  </head>
-  <body>
-    <div id="app">
-      <canvas id="scene"></canvas>
 
-      <div id="hud">
-        <div class="hud-title">Arthur Mathorel</div>
-        <div class="hud-hint">scroll to move </div>
-      </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#7ec6ff" />
+  <title>Arthur's Portfolio</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/ui/popup.css" />
+</head>
 
-      <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-hidden="true">
-        <div class="popup__panel">
-          <button class="popup__close" type="button" aria-label="Close">&times;</button>
-          <h2 class="popup__title"></h2>
-          <img class="popup__image" alt="" />
-          <p class="popup__text"></p>
-        </div>
-      </div>
+<body>
+  <div id="app">
+    <canvas id="scene"></canvas>
+
+    <div id="hud">
+      <div class="hud-title">Arthur Mathorel</div>
+      <div class="hud-hint">scroll up to move </div>
     </div>
 
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+    <div id="popup" class="popup hidden" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="popup__panel">
+        <button class="popup__close" type="button" aria-label="Close">&times;</button>
+        <h2 class="popup__title"></h2>
+        <img class="popup__image" alt="" />
+        <p class="popup__text"></p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
 </html>

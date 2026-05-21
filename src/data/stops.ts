@@ -3,7 +3,7 @@ import type { Section } from '../types';
 export const stops: Section[] = [
   {
     "id": "welcome",
-    "title": "Welcome",
+    "title": "Hi",
     "position": [
       -18.19593935625972,
       0.6,
@@ -16,7 +16,7 @@ export const stops: Section[] = [
     ],
     "color": 16739179,
     "content": {
-      "text": "Hi, I'm Arthur, a French AI engineer. I started my Computer Science journey at Paris-Saclay University. It brought me way further than I expected, take a look at my portfolio!"
+      "text": "I'm Arthur, a French AI engineer. I started my Computer Science journey at Paris-Saclay University. It brought me way further than I expected, take a look at my portfolio!"
     },
     "modelPath": null
   },
