@@ -42,6 +42,8 @@ export class App {
   private targetScrollProgress = 0;
   private pathPositionsCurve: THREE.CatmullRomCurve3 | null = null;
   private pathLookAtsCurve: THREE.CatmullRomCurve3 | null = null;
+  private pathUpsCurve: THREE.CatmullRomCurve3 | null = null;
+
   private isPopupOpen = false;
 
   private readonly picker: Picker;
@@ -81,16 +83,20 @@ export class App {
     this.scene.add(this.stops.group);
 
     const jake = new Jake();
-    jake.group.position.set(...terrainData.jake.position);
-    jake.group.rotation.y = terrainData.jake.rotationY;
-    jake.group.scale.setScalar(terrainData.jake.scale ?? 1);
-    this.scene.add(jake.group);
+    if (terrainData.jake) {
+      jake.group.position.set(...terrainData.jake.position);
+      jake.group.rotation.y = terrainData.jake.rotationY;
+      jake.group.scale.setScalar(terrainData.jake.scale ?? 1);
+      this.scene.add(jake.group);
+    }
 
     const icosaedre = new Icosaedre();
-    icosaedre.group.position.set(...terrainData.icosahedron.position);
-    icosaedre.group.rotation.y = terrainData.icosahedron.rotationY;
-    icosaedre.group.scale.setScalar(terrainData.icosahedron.scale ?? 1);
-    this.scene.add(icosaedre.group);
+    if (terrainData.icosahedron) {
+      icosaedre.group.position.set(...terrainData.icosahedron.position);
+      icosaedre.group.rotation.y = terrainData.icosahedron.rotationY;
+      icosaedre.group.scale.setScalar(terrainData.icosahedron.scale ?? 1);
+      this.scene.add(icosaedre.group);
+    }
 
     this.water = new Water({ ...terrainData.water, horizonColor: skyColor });
     this.water.setEnvironmentMap(sky.environmentMap);
@@ -106,9 +112,20 @@ export class App {
     if (path.length > 1) {
       this.pathPositionsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.position)));
       this.pathLookAtsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.lookAt)));
+      
+      this.pathUpsCurve = new THREE.CatmullRomCurve3(path.map(p => {
+        const dummyCam = new THREE.PerspectiveCamera();
+        dummyCam.position.set(...p.position);
+        dummyCam.lookAt(new THREE.Vector3(...p.lookAt));
+        dummyCam.rotateZ(p.roll ?? 0);
+        return new THREE.Vector3(0, 1, 0).applyQuaternion(dummyCam.quaternion).normalize();
+      }));
+
       const pos = this.pathPositionsCurve.getPoint(0);
       const lookAt = this.pathLookAtsCurve.getPoint(0);
+      const up = this.pathUpsCurve.getPoint(0).normalize();
       this.camera.position.copy(pos);
+      this.camera.up.copy(up);
       this.camera.lookAt(lookAt);
     }
     this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
@@ -129,11 +146,13 @@ export class App {
 
     this.loop.add({
       update: (dt: number) => {
-        if (!this.flying && !this.isPopupOpen && this.pathPositionsCurve && this.pathLookAtsCurve) {
+        if (!this.flying && !this.isPopupOpen && this.pathPositionsCurve && this.pathLookAtsCurve && this.pathUpsCurve) {
           this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * Math.min(1, dt * 5);
           const pos = this.pathPositionsCurve.getPoint(this.scrollProgress);
           const lookAt = this.pathLookAtsCurve.getPoint(this.scrollProgress);
+          const up = this.pathUpsCurve.getPoint(this.scrollProgress).normalize();
           this.camera.position.copy(pos);
+          this.camera.up.copy(up);
           this.camera.lookAt(lookAt);
         }
 

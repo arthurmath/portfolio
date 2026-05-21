@@ -363,6 +363,14 @@ export class EditorUI {
       onChange: (v) => { this.app.pathMover.updateSelectedY(v); },
     }));
 
+    sec.appendChild(slider({
+      label: 'Roll (Z)',
+      min: -Math.PI, max: Math.PI, step: 0.05,
+      value: 0,
+      fmt: (v) => `${Math.round(v * 180 / Math.PI)}°`,
+      onChange: (v) => { this.app.pathMover.updateSelectedRoll(v); },
+    }));
+
     const selInfo = el('div', 'ep-info ep-info--highlight');
     selInfo.id = 'ep-cam-info';
     selInfo.textContent = 'Nothing selected';
@@ -638,13 +646,18 @@ export class EditorUI {
     info.textContent = index !== null ? `Selected: Point ${index} (${type})` : 'Nothing selected';
 
     if (index !== null && type !== null) {
-      const p = this.app.pathMover.getPoints()[index][type];
+      const p = this.app.pathMover.getPoints()[index];
+      const point = p[type];
       const sliders = this.cameraPathSection.querySelectorAll<HTMLInputElement>('input[type="range"]');
       const valEls = this.cameraPathSection.querySelectorAll<HTMLElement>('.ep-value');
       
-      if (sliders.length >= 1 && valEls.length >= 1) {
-        sliders[0].value = String(p[1]);
-        valEls[0].textContent = `${p[1].toFixed(1)} u`;
+      if (sliders.length >= 2 && valEls.length >= 2) {
+        sliders[0].value = String(point[1]);
+        valEls[0].textContent = `${point[1].toFixed(1)} u`;
+
+        const roll = p.roll ?? 0;
+        sliders[1].value = String(roll);
+        valEls[1].textContent = `${Math.round(roll * 180 / Math.PI)}°`;
       }
     }
   }

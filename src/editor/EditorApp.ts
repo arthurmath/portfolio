@@ -283,6 +283,7 @@ export class EditorApp {
       `  cameraPath?: {`,
       `    position: Vec3;`,
       `    lookAt: Vec3;`,
+      `    roll?: number;`,
       `  }[];`,
       `  skyColor?: string;`,
       `  fogDensity?: number;`,

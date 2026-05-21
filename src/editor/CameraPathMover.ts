@@ -4,6 +4,7 @@ import type { Vec3 } from '../types';
 export interface CameraPathPoint {
   position: Vec3;
   lookAt: Vec3;
+  roll?: number;
 }
 
 export class CameraPathMover {
@@ -23,7 +24,7 @@ export class CameraPathMover {
 
   private readonly group = new THREE.Group();
   private readonly pathLine: THREE.Line;
-  private readonly pointMeshes: { pos: THREE.Mesh, lookAt: THREE.Mesh, line: THREE.Line }[] = [];
+  private readonly pointMeshes: { pos: THREE.Mesh, lookAt: THREE.Mesh, line: THREE.Line, upLine: THREE.Line }[] = [];
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
@@ -52,14 +53,14 @@ export class CameraPathMover {
     this.points = initialPoints.map(p => ({
       position: [...p.position] as Vec3,
       lookAt: [...p.lookAt] as Vec3,
+      roll: p.roll ?? 0,
     }));
 
     // Path curve
-    const mat = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 2 });
+    const mat = new THREE.LineBasicMaterial({ color: 0x00ff00, linewidth: 2, depthTest: false });
     const geo = new THREE.BufferGeometry();
     this.pathLine = new THREE.Line(geo, mat);
     this.pathLine.renderOrder = 999;
-    this.pathLine.material.depthTest = false;
     this.group.add(this.pathLine);
 
     this.scene.add(this.group);
@@ -94,6 +95,7 @@ export class CameraPathMover {
     return this.points.map(p => ({
       position: [...p.position] as Vec3,
       lookAt: [...p.lookAt] as Vec3,
+      roll: p.roll ?? 0,
     }));
   }
 
@@ -110,8 +112,16 @@ export class CameraPathMover {
     this.onPathChange?.();
   }
 
+  updateSelectedRoll(roll: number) {
+    const sel = this.getSelected();
+    if (!sel) return;
+    this.points[sel.index].roll = roll;
+    this.rebuildVisuals();
+    this.onPathChange?.();
+  }
+
   addPoint(pos: Vec3, lookAt: Vec3) {
-    this.points.push({ position: [...pos], lookAt: [...lookAt] });
+    this.points.push({ position: [...pos], lookAt: [...lookAt], roll: 0 });
     this.rebuildVisuals();
     this.onPathChange?.();
   }
@@ -135,6 +145,7 @@ export class CameraPathMover {
       this.group.remove(m.pos);
       this.group.remove(m.lookAt);
       this.group.remove(m.line);
+      this.group.remove(m.upLine);
     }
     this.pointMeshes.length = 0;
 
@@ -170,7 +181,20 @@ export class CameraPathMover {
       line.renderOrder = 998;
       this.group.add(line);
 
-      this.pointMeshes.push({ pos: posMesh, lookAt: lookAtMesh, line });
+      const dummyCam = new THREE.PerspectiveCamera();
+      dummyCam.position.set(...p.position);
+      dummyCam.lookAt(new THREE.Vector3(...p.lookAt));
+      dummyCam.rotateZ(p.roll ?? 0);
+      
+      const upDir = new THREE.Vector3(0, 1, 0).applyQuaternion(dummyCam.quaternion);
+      const upEnd = new THREE.Vector3(...p.position).add(upDir.multiplyScalar(2));
+      const upLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p.position), upEnd]);
+      const upLineMat = new THREE.LineBasicMaterial({ color: 0x00ffff, depthTest: false });
+      const upLine = new THREE.Line(upLineGeo, upLineMat);
+      upLine.renderOrder = 998;
+      this.group.add(upLine);
+
+      this.pointMeshes.push({ pos: posMesh, lookAt: lookAtMesh, line, upLine });
     }
 
     if (this.points.length > 1) {
