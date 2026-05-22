@@ -98,7 +98,7 @@ export class App {
       this.scene.add(icosaedre.group);
     }
 
-    this.water = new Water({ ...terrainData.water, horizonColor: skyColor });
+    this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(sky.environmentMap);
     // Keep the water on its own layer so the cube camera (which only renders
     // layer 0) does not see the water surface and cause self-reflection issues.
@@ -106,13 +106,19 @@ export class App {
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
 
+    const pipeGeo = new THREE.CylinderGeometry(10, 10, 20, 32, 1, true);
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x00008b, side: THREE.DoubleSide });
+    const pipe = new THREE.Mesh(pipeGeo, pipeMat);
+    pipe.position.set(-40, -10, 0);
+    // this.scene.add(pipe);
+
     this.rainOverlay = new RainOverlay();
 
     const path = terrainData.cameraPath || [];
     if (path.length > 1) {
       this.pathPositionsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.position)));
       this.pathLookAtsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.lookAt)));
-      
+
       this.pathUpsCurve = new THREE.CatmullRomCurve3(path.map(p => {
         const dummyCam = new THREE.PerspectiveCamera();
         dummyCam.position.set(...p.position);

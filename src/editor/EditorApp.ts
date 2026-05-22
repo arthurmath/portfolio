@@ -116,6 +116,12 @@ export class EditorApp {
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
 
+    // const pipeGeo = new THREE.CylinderGeometry(10, 10, 20, 32, 1, true);
+    // const pipeMat = new THREE.MeshStandardMaterial({ color: 0x00008b, side: THREE.DoubleSide });
+    // const pipe = new THREE.Mesh(pipeGeo, pipeMat);
+    // pipe.position.set(-40, -10, 0);
+    // this.scene.add(pipe);
+
     // Deep-copy stop positions so the editor can mutate them
     const editableStops: Section[] = stopsData.map((s) => ({
       ...s,
