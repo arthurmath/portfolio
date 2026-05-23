@@ -106,6 +106,7 @@ export class PanelMover {
     }
   }
 
+
   private hitPanel(clientX: number, clientY: number): string | null {
     const rect = this.canvas.getBoundingClientRect();
     this.ndc.set(
