@@ -41,7 +41,7 @@ export class PanelMover {
     this.transformControls.setMode('translate');
     this.scene.add(this.transformControls.getHelper());
 
-    this.transformControls.addEventListener('dragging-changed', (event) => {
+    this.transformControls.addEventListener('dragging-changed', () => {
       // Disable camera controls while dragging
       // This will be handled by EditorApp
     });
