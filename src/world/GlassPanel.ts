@@ -20,6 +20,13 @@ export class GlassPanel {
   private readonly glassMesh: THREE.Mesh;
   private readonly canvasTex: THREE.CanvasTexture;
   private readonly offscreenCanvas: HTMLCanvasElement;
+  private readonly contentMat: THREE.MeshBasicMaterial;
+
+  private static sharedGlassGeo: THREE.BufferGeometry | null = null;
+  private static sharedGlassMat: THREE.MeshPhysicalMaterial | null = null;
+  private static sharedRimGeo: THREE.BufferGeometry | null = null;
+  private static sharedRimMat: THREE.MeshStandardMaterial | null = null;
+  private static sharedContentGeo: THREE.PlaneGeometry | null = null;
 
   constructor(scene: THREE.Scene) {
     this.group = new THREE.Group();
@@ -27,34 +34,41 @@ export class GlassPanel {
     scene.add(this.group);
 
     // ── Glass pane ─────────────────────────────────────────────────────────
-    const glassGeo = GlassPanel.extrudeRoundedRect(PANEL_W, PANEL_H, PANEL_RADIUS, PANEL_DEPTH);
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      transmission: 0.88,
-      roughness: 0.12,
-      thickness: 0.25,
-      ior: 1.48,
-      transparent: true,
-      opacity: 0.80,
-      color: 0x9ab8cc,
-      side: THREE.FrontSide,
-    });
-    this.glassMesh = new THREE.Mesh(glassGeo, glassMat);
+    if (!GlassPanel.sharedGlassGeo) {
+      GlassPanel.sharedGlassGeo = GlassPanel.extrudeRoundedRect(PANEL_W, PANEL_H, PANEL_RADIUS, PANEL_DEPTH);
+    }
+    if (!GlassPanel.sharedGlassMat) {
+      GlassPanel.sharedGlassMat = new THREE.MeshPhysicalMaterial({
+        roughness: 0.12,
+        transparent: true,
+        opacity: 0.55,
+        color: 0x9ab8cc,
+        metalness: 0.05,
+        reflectivity: 0.6,
+        side: THREE.FrontSide,
+      });
+    }
+    this.glassMesh = new THREE.Mesh(GlassPanel.sharedGlassGeo, GlassPanel.sharedGlassMat);
     this.group.add(this.glassMesh);
 
     // ── Rim / edge glow ────────────────────────────────────────────────────
-    const rimGeo = GlassPanel.extrudeRoundedRect(
-      PANEL_W + 0.018, PANEL_H + 0.018, PANEL_RADIUS + 0.009, 0.008,
-    );
-    const rimMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: new THREE.Color(0xaad4f0),
-      emissiveIntensity: 0.6,
-      transparent: true,
-      opacity: 0.28,
-      roughness: 0.05,
-      side: THREE.FrontSide,
-    });
-    const rimMesh = new THREE.Mesh(rimGeo, rimMat);
+    if (!GlassPanel.sharedRimGeo) {
+      GlassPanel.sharedRimGeo = GlassPanel.extrudeRoundedRect(
+        PANEL_W + 0.018, PANEL_H + 0.018, PANEL_RADIUS + 0.009, 0.008,
+      );
+    }
+    if (!GlassPanel.sharedRimMat) {
+      GlassPanel.sharedRimMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: new THREE.Color(0xaad4f0),
+        emissiveIntensity: 0.6,
+        transparent: true,
+        opacity: 0.28,
+        roughness: 0.05,
+        side: THREE.FrontSide,
+      });
+    }
+    const rimMesh = new THREE.Mesh(GlassPanel.sharedRimGeo, GlassPanel.sharedRimMat);
     rimMesh.position.z = -0.003;
     this.group.add(rimMesh);
 
@@ -65,14 +79,16 @@ export class GlassPanel {
     this.canvasTex = new THREE.CanvasTexture(this.offscreenCanvas);
     this.canvasTex.colorSpace = THREE.SRGBColorSpace;
 
-    const contentGeo = new THREE.PlaneGeometry(PANEL_W - 0.10, PANEL_H - 0.10);
-    const contentMat = new THREE.MeshBasicMaterial({
+    if (!GlassPanel.sharedContentGeo) {
+      GlassPanel.sharedContentGeo = new THREE.PlaneGeometry(PANEL_W - 0.10, PANEL_H - 0.10);
+    }
+    this.contentMat = new THREE.MeshBasicMaterial({
       map: this.canvasTex,
       transparent: true,
       depthWrite: false,
       side: THREE.FrontSide,
     });
-    const contentMesh = new THREE.Mesh(contentGeo, contentMat);
+    const contentMesh = new THREE.Mesh(GlassPanel.sharedContentGeo, this.contentMat);
     contentMesh.position.z = PANEL_DEPTH / 2 + 0.007;
     this.group.add(contentMesh);
   }
@@ -80,7 +96,43 @@ export class GlassPanel {
   // ── Public API ─────────────────────────────────────────────────────────────
 
   setEnvironmentMap(envMap: THREE.Texture | null): void {
-    (this.glassMesh.material as THREE.MeshPhysicalMaterial).envMap = envMap;
+    if (GlassPanel.sharedGlassMat) {
+      GlassPanel.sharedGlassMat.envMap = envMap;
+    }
+  }
+
+  // ── Static material controls (affect all panels) ───────────────────────────
+
+  static getGlassParams(): { color: string; opacity: number; roughness: number; metalness: number; reflectivity: number } | null {
+    const mat = GlassPanel.sharedGlassMat;
+    if (!mat) return null;
+    return {
+      color: '#' + mat.color.getHexString(),
+      opacity: mat.opacity,
+      roughness: mat.roughness,
+      metalness: mat.metalness,
+      reflectivity: mat.reflectivity,
+    };
+  }
+
+  static setGlassColor(hex: string): void {
+    if (GlassPanel.sharedGlassMat) GlassPanel.sharedGlassMat.color.set(hex);
+  }
+
+  static setGlassOpacity(v: number): void {
+    if (GlassPanel.sharedGlassMat) GlassPanel.sharedGlassMat.opacity = v;
+  }
+
+  static setGlassRoughness(v: number): void {
+    if (GlassPanel.sharedGlassMat) GlassPanel.sharedGlassMat.roughness = v;
+  }
+
+  static setGlassMetalness(v: number): void {
+    if (GlassPanel.sharedGlassMat) GlassPanel.sharedGlassMat.metalness = v;
+  }
+
+  static setGlassReflectivity(v: number): void {
+    if (GlassPanel.sharedGlassMat) GlassPanel.sharedGlassMat.reflectivity = v;
   }
 
   updateContent(section: Section): void {
@@ -89,17 +141,7 @@ export class GlassPanel {
 
   dispose(): void {
     this.canvasTex.dispose();
-    this.group.traverse((obj) => {
-      const mesh = obj as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      mesh.geometry.dispose();
-      const mat = mesh.material as THREE.Material | THREE.Material[];
-      (Array.isArray(mat) ? mat : [mat]).forEach((m) => {
-        const pm = m as THREE.MeshBasicMaterial;
-        pm.map?.dispose();
-        m.dispose();
-      });
-    });
+    this.contentMat.dispose();
   }
 
   // ── Private helpers ────────────────────────────────────────────────────────
@@ -157,7 +199,7 @@ export class GlassPanel {
     const drawBodyText = (yStart: number) => {
       ctx.save();
       ctx.fillStyle = 'rgba(228,242,255,0.92)';
-      ctx.font = '21px system-ui,-apple-system,sans-serif';
+      ctx.font = '25px system-ui,-apple-system,sans-serif';
       ctx.shadowColor = 'rgba(0,0,0,0.35)';
       ctx.shadowBlur = 5;
       let y = yStart + 24;

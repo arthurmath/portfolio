@@ -149,6 +149,15 @@ export class EditorApp {
       panel.group.visible = true;
     }
 
+    if (terrainData.glassPanel) {
+      const gp = terrainData.glassPanel;
+      GlassPanel.setGlassColor(gp.color);
+      GlassPanel.setGlassOpacity(gp.opacity);
+      GlassPanel.setGlassRoughness(gp.roughness);
+      GlassPanel.setGlassMetalness(gp.metalness);
+      GlassPanel.setGlassReflectivity(gp.reflectivity);
+    }
+
     // Start in view mode (left-click rotates). Tool modes switch to right-click.
     this.controls = new DragPanControls(this.camera, this.canvas, {
       pivot: new THREE.Vector3(ISLAND_CENTER[0], ISLAND_CENTER[1], ISLAND_CENTER[2]),
@@ -325,6 +334,13 @@ export class EditorApp {
       `  skyColor?: string;`,
       `  fogDensity?: number;`,
       `  panLimit?: number;`,
+      `  glassPanel?: {`,
+      `    color: string;`,
+      `    opacity: number;`,
+      `    roughness: number;`,
+      `    metalness: number;`,
+      `    reflectivity: number;`,
+      `  };`,
       `}`,
       ``,
       `export const terrainData: TerrainData = {`,
@@ -346,6 +362,7 @@ export class EditorApp {
       `  skyColor: ${JSON.stringify(skyColor)},`,
       `  fogDensity: ${fogDensity},`,
       `  panLimit: ${panLimit},`,
+      `  glassPanel: ${JSON.stringify(GlassPanel.getGlassParams() ?? { color: '#9ab8cc', opacity: 0.55, roughness: 0.12, metalness: 0.05, reflectivity: 0.6 }, null, 2)},`,
       `};`,
     ].join('\n');
   }

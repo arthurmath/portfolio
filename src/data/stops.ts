@@ -11,18 +11,18 @@ export const stops: Section[] = [
     ],
     "color": 16739179,
     "content": {
-      "text": "I'm Arthur, a French AI engineer. I started my Computer Science journey at Paris-Saclay University. It brought me way further than I expected, take a look at my portfolio! Scroll up to continue"
+      "text": "I'm Arthur, a French AI engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it brought me way further than I expected. Take a look at my portfolio! \n\nScroll up to continue"
     },
     "modelPath": null,
     "panelPosition": [
-      -32.30530184578667,
-      -17.865531584144286,
-      1.3358773210091393
+      -32.44066040074888,
+      -17.00484966206544,
+      1.6107449303224626
     ],
     "panelRotation": [
-      1.692527184926864,
-      0.023540634152435302,
-      1.5679167400849914
+      1.5875792118258634,
+      0.029197361258468613,
+      1.6463935343148937
     ]
   },
   {
@@ -37,7 +37,17 @@ export const stops: Section[] = [
     "content": {
       "text": "EDF (quantum computing research), Hexamind, Niji — building products and shipping research."
     },
-    "modelPath": null
+    "modelPath": null,
+    "panelPosition": [
+      -2.277482731269423,
+      1.5855520689457598,
+      -10.490353696682732
+    ],
+    "panelRotation": [
+      0,
+      -1.0438166489526912,
+      0
+    ]
   },
   {
     "id": "dev_projects",
@@ -51,7 +61,17 @@ export const stops: Section[] = [
     "content": {
       "text": "SubwayAI, RaceAI, Kaggle notebooks, Bitcoin tooling, Newton fractals, VicFit, magnetic simulations, vocal car agent, Flappy AI."
     },
-    "modelPath": null
+    "modelPath": null,
+    "panelPosition": [
+      5.610728688629218,
+      2,
+      -4.638579261340966
+    ],
+    "panelRotation": [
+      3.141592653589793,
+      -1.1557246681737698,
+      3.141592653589793
+    ]
   },
   {
     "id": "skills",
@@ -63,13 +83,23 @@ export const stops: Section[] = [
     ],
     "color": 11565567,
     "content": {
-      "text": "Python, JavaScript / TypeScript, Three.js, PyTorch, React, Node.js, C++, Docker, Git."
+      "text": "Python, JavaScript / TypeScript, Three.js, PyTorch, React, Node.js, Docker, Git."
     },
-    "modelPath": null
+    "modelPath": null,
+    "panelPosition": [
+      5,
+      2,
+      4.745192840060627
+    ],
+    "panelRotation": [
+      -3.141592653589793,
+      -0.3530236088090742,
+      -3.141592653589793
+    ]
   },
   {
     "id": "other_projects",
-    "title": "Other Projects",
+    "title": "Hope you liked it!",
     "position": [
       0.9308848848170825,
       0.6,
@@ -77,8 +107,18 @@ export const stops: Section[] = [
     ],
     "color": 16742340,
     "content": {
-      "text": "Contact: arthur.mathorel@gmail.com, LinkedIn, Github"
+      "text": "I'm not currently looking for a job, but feel free to contact me at arthur.mathorel@gmail.com"
     },
-    "modelPath": null
+    "modelPath": null,
+    "panelPosition": [
+      -3.1219055796613366,
+      1.7966401822012599,
+      10.964241620841351
+    ],
+    "panelRotation": [
+      -3.141592653589793,
+      0.8651425839289005,
+      -3.141592653589793
+    ]
   }
 ];

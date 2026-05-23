@@ -67,6 +67,15 @@ export class App {
     this.scene.add(sky.mesh);
     this.glassPanel = new GlassPanel(this.scene);
     this.glassPanel.setEnvironmentMap(sky.environmentMap);
+
+    if (terrainData.glassPanel) {
+      const gp = terrainData.glassPanel;
+      GlassPanel.setGlassColor(gp.color);
+      GlassPanel.setGlassOpacity(gp.opacity);
+      GlassPanel.setGlassRoughness(gp.roughness);
+      GlassPanel.setGlassMetalness(gp.metalness);
+      GlassPanel.setGlassReflectivity(gp.reflectivity);
+    }
     // this.glassPanel.onClose = this.handlePopupClosed; // No longer needed if all are visible
 
     // Create panels for all stops
@@ -75,7 +84,7 @@ export class App {
       const panel = new GlassPanel(this.scene);
       panel.setEnvironmentMap(sky.environmentMap);
       panel.updateContent(section);
-      
+
       if (section.panelPosition) {
         panel.group.position.set(...section.panelPosition);
         if (section.panelRotation) {
@@ -88,9 +97,9 @@ export class App {
         // Default position for other panels if not set, so they don't overlap too much
         panel.group.position.set(i * 5 - 10, 2, 0);
       }
-      
+
       panel.group.visible = true;
-      
+
       this.fixedPanels.set(section.id, panel);
     }
 

@@ -3,6 +3,7 @@ import type { EditorApp, EditorMode } from './EditorApp';
 import type { BrushMode } from './TerrainBrush';
 import type { PlacedObject } from '../data/terrain';
 import type { SpecialObjectType } from './SpecialObjectMover';
+import { GlassPanel } from '../world/GlassPanel';
 
 const AVAILABLE_MODELS = [
   { label: 'Pine', path: '/models/Pine.glb' },
@@ -312,6 +313,61 @@ export class EditorUI {
     selInfo.id = 'ep-panel-info';
     selInfo.textContent = 'Nothing selected';
     sec.appendChild(selInfo);
+
+    // ── Material controls (all panels share one material) ──────────────────
+    const matTitle = el('div', 'ep-info');
+    matTitle.style.cssText = 'margin-top:10px;font-weight:600;color:var(--ep-accent,#7ec8e3);';
+    matTitle.textContent = 'Material (all panels)';
+    sec.appendChild(matTitle);
+
+    const params = GlassPanel.getGlassParams();
+    const defaultParams = params ?? { color: '#9ab8cc', opacity: 0.55, roughness: 0.12, metalness: 0.05, reflectivity: 0.6 };
+
+    sec.appendChild(toggle({
+      label: 'Visible',
+      value: true,
+      onChange: (v) => {
+        this.app.glassPanels.forEach((p) => { p.group.visible = v; });
+      },
+    }));
+
+    sec.appendChild(colorPicker({
+      label: 'Glass Color',
+      value: defaultParams.color,
+      onChange: (v) => { GlassPanel.setGlassColor(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Opacity',
+      min: 0, max: 1, step: 0.01,
+      value: defaultParams.opacity,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { GlassPanel.setGlassOpacity(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Roughness',
+      min: 0, max: 1, step: 0.01,
+      value: defaultParams.roughness,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { GlassPanel.setGlassRoughness(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Metalness',
+      min: 0, max: 1, step: 0.01,
+      value: defaultParams.metalness,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { GlassPanel.setGlassMetalness(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Reflectivity',
+      min: 0, max: 1, step: 0.01,
+      value: defaultParams.reflectivity,
+      fmt: (v) => v.toFixed(2),
+      onChange: (v) => { GlassPanel.setGlassReflectivity(v); },
+    }));
 
     return sec;
   }
@@ -742,6 +798,35 @@ function slider(opts: SliderOpts): HTMLElement {
 
   wrap.appendChild(row);
   wrap.appendChild(input);
+  return wrap;
+}
+
+interface ToggleOpts {
+  label: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}
+
+function toggle(opts: ToggleOpts): HTMLElement {
+  const wrap = el('div', 'ep-slider-wrap');
+
+  const row = el('div', 'ep-slider-row');
+  const labelEl = el('span', 'ep-label');
+  labelEl.textContent = opts.label;
+  row.appendChild(labelEl);
+
+  const btn = el('button', opts.value ? 'ep-chip active' : 'ep-chip');
+  btn.textContent = opts.value ? 'On' : 'Off';
+  btn.style.minWidth = '46px';
+  btn.addEventListener('click', () => {
+    const next = btn.textContent === 'Off';
+    btn.textContent = next ? 'On' : 'Off';
+    btn.classList.toggle('active', next);
+    opts.onChange(next);
+  });
+  row.appendChild(btn);
+
+  wrap.appendChild(row);
   return wrap;
 }
 
