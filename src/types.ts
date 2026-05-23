@@ -10,8 +10,6 @@ export interface Section {
   title: string;
   /** World position of the marker on the island. */
   position: Vec3;
-  /** Where the camera lands when this stop is clicked (orientation is fixed). */
-  focusPos: Vec3;
   color: number;
   content: SectionContent;
   /** Optional path under /public, e.g. '/models/tree.glb'. */
@@ -20,6 +18,10 @@ export interface Section {
   modelScale?: number;
   /** If true, the marker/model won't bob or rotate. */
   isStatic?: boolean;
+  /** Fixed world position for the glass panel. */
+  panelPosition?: Vec3;
+  /** Fixed world rotation (Euler) for the glass panel. */
+  panelRotation?: Vec3;
 }
 
 export interface Updatable {

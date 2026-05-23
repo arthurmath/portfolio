@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import gsap from 'gsap';
 import type { Section } from '../types';
 
 // ─── Layout constants ────────────────────────────────────────────────────────
@@ -18,25 +17,9 @@ const CANVAS_H = 600;
 export class GlassPanel {
   readonly group: THREE.Group;
 
-  /**
-   * Raycaster-visible mesh for the close button (×).
-   * userData.sectionId = '__panel_close__'
-   */
-  readonly closeTarget: THREE.Object3D;
-
-  /**
-   * Large invisible plane that swallows any click outside the close button
-   * while the panel is open.
-   * userData.sectionId = '__panel_backdrop__'
-   */
-  readonly backdropTarget: THREE.Object3D;
-
   private readonly glassMesh: THREE.Mesh;
   private readonly canvasTex: THREE.CanvasTexture;
   private readonly offscreenCanvas: HTMLCanvasElement;
-
-  private isOpen = false;
-  onClose: (() => void) | null = null;
 
   constructor(scene: THREE.Scene) {
     this.group = new THREE.Group();
@@ -92,41 +75,6 @@ export class GlassPanel {
     const contentMesh = new THREE.Mesh(contentGeo, contentMat);
     contentMesh.position.z = PANEL_DEPTH / 2 + 0.007;
     this.group.add(contentMesh);
-
-    // ── Close button ───────────────────────────────────────────────────────
-    const closeTex = GlassPanel.makeCloseTex();
-    const closeGeo = new THREE.CircleGeometry(0.115, 32);
-    const closeMat = new THREE.MeshBasicMaterial({
-      map: closeTex,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.FrontSide,
-    });
-    const closeBtn = new THREE.Mesh(closeGeo, closeMat);
-    closeBtn.position.set(
-      PANEL_W / 2 - 0.16,
-      PANEL_H / 2 - 0.16,
-      PANEL_DEPTH / 2 + 0.012,
-    );
-    closeBtn.userData.sectionId = '__panel_close__';
-    this.group.add(closeBtn);
-    this.closeTarget = closeBtn;
-
-    // ── Backdrop (click swallower) ─────────────────────────────────────────
-    const backdropGeo = new THREE.PlaneGeometry(40, 40);
-    const backdropMat = new THREE.MeshBasicMaterial({
-      transparent: true,
-      opacity: 0.0,
-      depthWrite: false,
-      side: THREE.FrontSide,
-    });
-    const backdrop = new THREE.Mesh(backdropGeo, backdropMat);
-    backdrop.position.z = -0.12;
-    backdrop.userData.sectionId = '__panel_backdrop__';
-    this.group.add(backdrop);
-    this.backdropTarget = backdrop;
-
-    window.addEventListener('keydown', this.onKeyDown);
   }
 
   // ── Public API ─────────────────────────────────────────────────────────────
@@ -135,40 +83,11 @@ export class GlassPanel {
     (this.glassMesh.material as THREE.MeshPhysicalMaterial).envMap = envMap;
   }
 
-  open(section: Section, camera: THREE.PerspectiveCamera): void {
+  updateContent(section: Section): void {
     this.renderContent(section);
-    this.snapToCamera(camera);
-
-    this.group.visible = true;
-    this.group.scale.setScalar(0.01);
-
-    gsap.killTweensOf(this.group.scale);
-    gsap.to(this.group.scale, {
-      x: 1, y: 1, z: 1,
-      duration: 0.48,
-      ease: 'back.out(1.7)',
-    });
-
-    this.isOpen = true;
-  }
-
-  close(): void {
-    if (!this.isOpen) return;
-    this.isOpen = false;
-
-    gsap.killTweensOf(this.group.scale);
-    gsap.to(this.group.scale, {
-      x: 0.01, y: 0.01, z: 0.01,
-      duration: 0.28,
-      ease: 'back.in(1.5)',
-      onComplete: () => { this.group.visible = false; },
-    });
-
-    this.onClose?.();
   }
 
   dispose(): void {
-    window.removeEventListener('keydown', this.onKeyDown);
     this.canvasTex.dispose();
     this.group.traverse((obj) => {
       const mesh = obj as THREE.Mesh;
@@ -184,15 +103,6 @@ export class GlassPanel {
   }
 
   // ── Private helpers ────────────────────────────────────────────────────────
-
-  /** Align the panel group so it faces the camera, PANEL_DISTANCE units ahead. */
-  private snapToCamera(camera: THREE.PerspectiveCamera): void {
-    const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-    this.group.position
-      .copy(camera.position)
-      .addScaledVector(forward, PANEL_DISTANCE);
-    this.group.quaternion.copy(camera.quaternion);
-  }
 
   /**
    * Draws the section's title, optional image and body text onto the offscreen
@@ -318,39 +228,6 @@ export class GlassPanel {
     geo.translate(0, 0, -depth / 2);
     return geo;
   }
-
-  /** Small canvas texture for the × close button. */
-  private static makeCloseTex(): THREE.CanvasTexture {
-    const c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 64;
-    const ctx = c.getContext('2d')!;
-
-    ctx.fillStyle = 'rgba(255,255,255,0.15)';
-    ctx.beginPath();
-    ctx.arc(32, 32, 28, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(32, 32, 28, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(20, 20); ctx.lineTo(44, 44);
-    ctx.moveTo(44, 20); ctx.lineTo(20, 44);
-    ctx.stroke();
-
-    return new THREE.CanvasTexture(c);
-  }
-
-  private readonly onKeyDown = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape' && this.isOpen) this.close();
-  };
 }
 
 // ─── Canvas helpers ────────────────────────────────────────────────────────

@@ -25,7 +25,7 @@ export class EditorUI {
   // Sections that need refreshing
   private brushSection!: HTMLElement;
   private objectSection!: HTMLElement;
-  private stopSection!: HTMLElement;
+  private panelSection!: HTMLElement;
   private specialSection!: HTMLElement;
   private cameraPathSection!: HTMLElement;
   private waterSection!: HTMLElement;
@@ -44,7 +44,7 @@ export class EditorUI {
 
     this.app.onModeChange = (mode) => this.onModeChange(mode);
     this.app.placer.onSelectionChange = (obj) => this.onObjectSelected(obj);
-    this.app.stopper.onSelectionChange = (id) => this.onStopSelected(id);
+    this.app.paneller.onSelectionChange = (id) => this.onPanelSelected(id);
     this.app.specialMover.onSelectionChange = (type) => this.onSpecialSelected(type);
     this.app.pathMover.onSelectionChange = (index, type) => this.onPathPointSelected(index, type);
   }
@@ -76,9 +76,9 @@ export class EditorUI {
     this.objectSection = this.buildObjectSection();
     panel.appendChild(this.objectSection);
 
-    // ── Stops section
-    this.stopSection = this.buildStopSection();
-    panel.appendChild(this.stopSection);
+    // ── Panels section
+    this.panelSection = this.buildPanelSection();
+    panel.appendChild(this.panelSection);
 
     // ── Special section
     this.specialSection = this.buildSpecialSection();
@@ -114,7 +114,7 @@ export class EditorUI {
       { id: 'view', label: 'View', icon: '👁' },
       { id: 'sculpt', label: 'Sculpt', icon: '⛏' },
       { id: 'objects', label: 'Objects', icon: '📦' },
-      { id: 'stops', label: 'Stops', icon: '◆' },
+      { id: 'panels', label: 'Panels', icon: '🪟' },
       { id: 'special', label: 'Special', icon: '⭐' },
       { id: 'camerapath', label: 'Camera', icon: '🎥' },
       { id: 'water', label: 'Water', icon: '🌊' },
@@ -279,16 +279,37 @@ export class EditorUI {
     return sec;
   }
 
-  private buildStopSection(): HTMLElement {
+  private buildPanelSection(): HTMLElement {
     const sec = el('div', 'ep-section');
-    sec.appendChild(sectionTitle('Stops'));
+    sec.appendChild(sectionTitle('Glass Panels'));
 
     const hint = el('div', 'ep-info');
-    hint.innerHTML = 'Click a stop marker to select,<br>then drag to reposition it.';
+    hint.innerHTML = 'Click a glass panel to select.<br>Use buttons below to move or rotate.';
     sec.appendChild(hint);
 
+    const modeRow = el('div', 'ep-btn-row');
+    const moveBtn = el('button', 'ep-chip active');
+    moveBtn.textContent = '✢ Move';
+    const rotBtn = el('button', 'ep-chip');
+    rotBtn.textContent = '🔄 Rotate';
+
+    moveBtn.addEventListener('click', () => {
+      this.app.paneller.setTransformMode('translate');
+      moveBtn.classList.add('active');
+      rotBtn.classList.remove('active');
+    });
+    rotBtn.addEventListener('click', () => {
+      this.app.paneller.setTransformMode('rotate');
+      rotBtn.classList.add('active');
+      moveBtn.classList.remove('active');
+    });
+
+    modeRow.appendChild(moveBtn);
+    modeRow.appendChild(rotBtn);
+    sec.appendChild(modeRow);
+
     const selInfo = el('div', 'ep-info ep-info--highlight');
-    selInfo.id = 'ep-stop-info';
+    selInfo.id = 'ep-panel-info';
     selInfo.textContent = 'Nothing selected';
     sec.appendChild(selInfo);
 
@@ -594,7 +615,7 @@ export class EditorUI {
     // Show/hide sections
     this.brushSection.classList.toggle('ep-section--hidden', mode !== 'sculpt');
     this.objectSection.classList.toggle('ep-section--hidden', mode !== 'objects');
-    this.stopSection.classList.toggle('ep-section--hidden', mode !== 'stops');
+    this.panelSection.classList.toggle('ep-section--hidden', mode !== 'panels');
     this.specialSection.classList.toggle('ep-section--hidden', mode !== 'special');
     this.cameraPathSection.classList.toggle('ep-section--hidden', mode !== 'camerapath');
     this.waterSection.classList.toggle('ep-section--hidden', mode !== 'water');
@@ -609,8 +630,8 @@ export class EditorUI {
       : 'Nothing selected — click an object';
   }
 
-  private onStopSelected(id: string | null): void {
-    const info = this.panel.querySelector<HTMLElement>('#ep-stop-info');
+  private onPanelSelected(id: string | null): void {
+    const info = this.panel.querySelector<HTMLElement>('#ep-panel-info');
     if (!info) return;
     info.textContent = id ? `Selected: ${id}` : 'Nothing selected';
   }

@@ -10,23 +10,23 @@ import { Sky } from '../world/Sky';
 import { Island } from '../world/Island';
 import { Water } from '../world/Water';
 import { Grass } from '../world/Grass';
-import { Stops } from '../world/Stops';
 import { Jake } from '../world/Jake';
 import { Icosaedre } from '../world/Icosahedron';
+import { GlassPanel } from '../world/GlassPanel';
 
 import { DragPanControls } from './DragPanControls';
 import { TerrainBrush } from './TerrainBrush';
 import { ObjectPlacer } from './ObjectPlacer';
-import { StopMover } from './StopMover';
 import { SpecialObjectMover } from './SpecialObjectMover';
 import { CameraPathMover } from './CameraPathMover';
+import { PanelMover } from './PanelMover';
 
 import { stops as stopsData } from '../data/stops';
 import { terrainData } from '../data/terrain';
 import type { Section } from '../types';
 import type { PlacedObject } from '../data/terrain';
 
-export type EditorMode = 'view' | 'sculpt' | 'objects' | 'stops' | 'water' | 'environment' | 'special' | 'camerapath';
+export type EditorMode = 'view' | 'sculpt' | 'objects' | 'panels' | 'water' | 'environment' | 'special' | 'camerapath';
 
 export class EditorApp {
   private readonly canvas: HTMLCanvasElement;
@@ -40,16 +40,16 @@ export class EditorApp {
   private grass: Grass;
   readonly water: Water;
   readonly sky: Sky;
-  readonly stopsObj: Stops;
+  readonly glassPanels: Map<string, GlassPanel> = new Map();
   readonly jake: Jake;
   readonly icosahedron: Icosaedre;
 
   private readonly controls: DragPanControls;
   readonly brush: TerrainBrush;
   readonly placer: ObjectPlacer;
-  readonly stopper: StopMover;
   readonly specialMover: SpecialObjectMover;
   readonly pathMover: CameraPathMover;
+  readonly paneller: PanelMover;
 
   private _mode: EditorMode = 'view';
   onModeChange?: (mode: EditorMode) => void;
@@ -128,8 +128,26 @@ export class EditorApp {
       position: [...s.position] as [number, number, number],
     }));
 
-    this.stopsObj = new Stops(editableStops, this.assets, this.island);
-    this.scene.add(this.stopsObj.group);
+    // Create glass panels for each stop
+    for (let i = 0; i < editableStops.length; i++) {
+      const section = editableStops[i];
+      const panel = new GlassPanel(this.scene);
+      panel.setEnvironmentMap(this.sky.environmentMap);
+      panel.updateContent(section);
+      this.glassPanels.set(section.id, panel);
+      
+      if (section.panelPosition) {
+        panel.group.position.set(...section.panelPosition);
+        if (section.panelRotation) {
+          panel.group.rotation.set(...section.panelRotation);
+        }
+      } else if (i === 0) {
+        panel.group.position.set(-18, 2, -5);
+      } else {
+        panel.group.position.set(i * 5 - 10, 2, 0);
+      }
+      panel.group.visible = true;
+    }
 
     // Start in view mode (left-click rotates). Tool modes switch to right-click.
     this.controls = new DragPanControls(this.camera, this.canvas, {
@@ -141,16 +159,11 @@ export class EditorApp {
     });
 
     this.brush = new TerrainBrush(this.camera, this.canvas, this.island, this.scene);
-    this.brush.onStroke = () => this.stopsObj.updateElevations(this.island);
+    // this.brush.onStroke = () => this.stopsObj.updateElevations(this.island); // No longer needed
 
     this.placer = new ObjectPlacer(
       this.camera, this.canvas, this.island, this.scene, this.assets,
       terrainData.objects,
-    );
-
-    this.stopper = new StopMover(
-      this.camera, this.canvas, this.island, this.scene,
-      this.stopsObj, editableStops,
     );
 
     this.specialMover = new SpecialObjectMover(
@@ -163,10 +176,23 @@ export class EditorApp {
       terrainData.cameraPath || []
     );
 
+    this.paneller = new PanelMover(
+      this.camera, this.canvas, this.scene,
+      this.glassPanels, editableStops,
+    );
+
     this.loop.add(this.controls);
     this.loop.add(this.water);
     this.loop.add(this.grass);
-    this.loop.add(this.stopsObj);
+    this.loop.add({
+      update: () => {
+        if (this.paneller.isDragging()) {
+          this.controls.enabled = false;
+        } else {
+          this.controls.enabled = true;
+        }
+      }
+    });
     this.loop.setRenderFn(() => this.renderer.render(this.scene, this.camera));
 
     this.detachResize = attachResizeHandler(this.renderer, this.camera);
@@ -180,9 +206,14 @@ export class EditorApp {
   setMode(mode: EditorMode): void {
     this.brush.setActive(false);
     this.placer.setActive(false);
-    this.stopper.setActive(false);
+    this.paneller.setActive(false);
     this.specialMover.setActive(false);
     this.pathMover.setActive(false);
+
+    // All panels are always visible now.
+    this.glassPanels.forEach((panel) => {
+      panel.group.visible = true;
+    });
 
     this._mode = mode;
 
@@ -192,7 +223,7 @@ export class EditorApp {
     switch (mode) {
       case 'sculpt': this.brush.setActive(true); break;
       case 'objects': this.placer.setActive(true); break;
-      case 'stops': this.stopper.setActive(true); break;
+      case 'panels': this.paneller.setActive(true); break;
       case 'special': this.specialMover.setActive(true); break;
       case 'camerapath': this.pathMover.setActive(true); break;
     }
@@ -321,7 +352,7 @@ export class EditorApp {
 
   /** Generate the stops.ts source code from current state. */
   generateStopsTS(): string {
-    const data = this.stopper.getStops();
+    const data = this.paneller.getSections();
     return [
       `import type { Section } from '../types';`,
       ``,
@@ -351,7 +382,7 @@ export class EditorApp {
     this.controls.dispose();
     this.brush.dispose();
     this.placer.dispose();
-    this.stopper.dispose();
+    this.paneller.dispose();
     this.specialMover.dispose();
     this.pathMover.dispose();
     this.detachResize();

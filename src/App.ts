@@ -12,19 +12,13 @@ import { Island } from './world/Island';
 import { Water } from './world/Water';
 import { Grass } from './world/Grass';
 import { Jake } from './world/Jake';
-import { Stops } from './world/Stops';
 import { WorldObjects } from './world/WorldObjects';
 import { Icosaedre } from './world/Icosahedron';
 import { RainOverlay } from './world/Rain';
 
-import { Picker } from './utils/Picker';
-
 import { GlassPanel } from './world/GlassPanel';
 import { stops } from './data/stops';
 import { terrainData } from './data/terrain';
-import type { Section } from './types';
-
-const FLY_IN_DURATION = 1.2;
 
 export class App {
   private readonly canvas: HTMLCanvasElement;
@@ -35,7 +29,6 @@ export class App {
   private readonly assets = new AssetLoader();
 
   private readonly water: Water;
-  private readonly stops: Stops;
   private readonly rainOverlay: RainOverlay;
 
   private scrollProgress = 0;
@@ -46,8 +39,8 @@ export class App {
 
   private isPopupOpen = false;
 
-  private readonly picker: Picker;
   private readonly glassPanel: GlassPanel;
+  private readonly fixedPanels: Map<string, GlassPanel> = new Map();
 
   private flying = false;
   private wasUnderwater = true;
@@ -74,16 +67,38 @@ export class App {
     this.scene.add(sky.mesh);
     this.glassPanel = new GlassPanel(this.scene);
     this.glassPanel.setEnvironmentMap(sky.environmentMap);
-    this.glassPanel.onClose = this.handlePopupClosed;
+    // this.glassPanel.onClose = this.handlePopupClosed; // No longer needed if all are visible
+
+    // Create panels for all stops
+    for (let i = 0; i < stops.length; i++) {
+      const section = stops[i];
+      const panel = new GlassPanel(this.scene);
+      panel.setEnvironmentMap(sky.environmentMap);
+      panel.updateContent(section);
+      
+      if (section.panelPosition) {
+        panel.group.position.set(...section.panelPosition);
+        if (section.panelRotation) {
+          panel.group.rotation.set(...section.panelRotation);
+        }
+      } else if (i === 0) {
+        // Default for first stop if no position set yet
+        panel.group.position.set(-18, 2, -5);
+      } else {
+        // Default position for other panels if not set, so they don't overlap too much
+        panel.group.position.set(i * 5 - 10, 2, 0);
+      }
+      
+      panel.group.visible = true;
+      
+      this.fixedPanels.set(section.id, panel);
+    }
 
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
 
     const worldObjects = new WorldObjects(terrainData.objects, this.assets);
     this.scene.add(worldObjects.group);
-
-    this.stops = new Stops(stops, this.assets, island);
-    this.scene.add(this.stops.group);
 
     const jake = new Jake();
     if (terrainData.jake) {
@@ -139,15 +154,10 @@ export class App {
     }
     this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
 
-    this.picker = new Picker(this.camera, this.canvas);
-    this.picker.setTargets(this.stops.pickables);
-    this.picker.onClick = this.handleStopClicked;
-
     this.loop.add(sky);
     this.loop.add(this.water);
     this.loop.add(grass);
     this.loop.add(jake);
-    this.loop.add(this.stops);
     this.loop.add(icosaedre);
 
     this.loop.add({
@@ -193,7 +203,6 @@ export class App {
 
   dispose(): void {
     this.loop.stop();
-    this.picker.dispose();
     this.glassPanel.dispose();
     this.detachResize();
     this.canvas.removeEventListener('wheel', this.handleWheel);
@@ -207,42 +216,5 @@ export class App {
     if (this.flying || this.isPopupOpen) return;
     this.targetScrollProgress -= e.deltaY * 0.00004; // reduced scroll sensitivity
     this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
-  };
-
-  private readonly handleStopClicked = (id: string): void => {
-    // Close-button or backdrop click while panel is open
-    if (id === '__panel_close__' || id === '__panel_backdrop__') {
-      this.glassPanel.close();
-      return;
-    }
-
-    if (this.flying || this.isPopupOpen) return;
-
-    const section: Section | undefined = stops.find((s) => s.id === id);
-    if (!section) return;
-
-    this.flying = true;
-    gsap.killTweensOf(this.camera.position);
-    gsap.to(this.camera.position, {
-      x: section.focusPos[0],
-      y: section.focusPos[1],
-      z: section.focusPos[2],
-      duration: FLY_IN_DURATION,
-      ease: 'power2.inOut',
-      onComplete: () => {
-        this.flying = false;
-        this.isPopupOpen = true;
-        this.glassPanel.open(section, this.camera);
-        // Swap picker so only panel interactions are tested
-        this.picker.setTargets([this.glassPanel.closeTarget, this.glassPanel.backdropTarget]);
-      },
-    });
-  };
-
-  private readonly handlePopupClosed = (): void => {
-    if (this.flying) return;
-    this.isPopupOpen = false;
-    // Restore stop pickables so the scene is interactive again
-    this.picker.setTargets(this.stops.pickables);
   };
 }
