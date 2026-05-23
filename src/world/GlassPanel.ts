@@ -199,7 +199,7 @@ export class GlassPanel {
     const drawBodyText = (yStart: number) => {
       ctx.save();
       ctx.fillStyle = 'rgba(228,242,255,0.92)';
-      ctx.font = '25px system-ui,-apple-system,sans-serif';
+      ctx.font = '24px system-ui,-apple-system,sans-serif';
       ctx.shadowColor = 'rgba(0,0,0,0.35)';
       ctx.shadowBlur = 5;
       let y = yStart + 24;
@@ -296,18 +296,24 @@ function wrapText(
   text: string,
   maxWidth: number,
 ): string[] {
-  const words = text.split(' ');
+  const paragraphs = text.split('\n');
   const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (ctx.measureText(test).width > maxWidth && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
+
+  for (const paragraph of paragraphs) {
+    const words = paragraph.split(' ');
+    let current = '';
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
     }
+    if (current) lines.push(current);
+    // If the paragraph was empty (e.g. double \n), add an empty line
+    else if (paragraphs.length > 1) lines.push('');
   }
-  if (current) lines.push(current);
   return lines;
 }

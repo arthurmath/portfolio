@@ -11,7 +11,7 @@ export const stops: Section[] = [
     ],
     "color": 16739179,
     "content": {
-      "text": "I'm Arthur, a French AI engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it brought me way further than I expected. Take a look at my portfolio! \n\nScroll up to continue"
+      "text": "I'm Arthur, a French AI engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it took me way further than I expected. Take a look at my portfolio! \n\nScroll up to continue"
     },
     "modelPath": null,
     "panelPosition": [
@@ -59,7 +59,7 @@ export const stops: Section[] = [
     ],
     "color": 7131647,
     "content": {
-      "text": "SubwayAI, RaceAI, Kaggle notebooks, Bitcoin tooling, Newton fractals, VicFit, magnetic simulations, vocal car agent, Flappy AI."
+      "text": "SubwayAI, RaceAI, Kaggle notebooks, Bitcoin simulation, Newton fractals, VicFit app, magnetic simulation, vocal car agent, Flappy AI."
     },
     "modelPath": null,
     "panelPosition": [
