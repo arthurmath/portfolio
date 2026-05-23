@@ -650,7 +650,7 @@ export class EditorUI {
       const point = p[type];
       const sliders = this.cameraPathSection.querySelectorAll<HTMLInputElement>('input[type="range"]');
       const valEls = this.cameraPathSection.querySelectorAll<HTMLElement>('.ep-value');
-      
+
       if (sliders.length >= 2 && valEls.length >= 2) {
         sliders[0].value = String(point[1]);
         valEls[0].textContent = `${point[1].toFixed(1)} u`;

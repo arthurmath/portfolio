@@ -14,7 +14,7 @@ import { Stops } from '../world/Stops';
 import { Jake } from '../world/Jake';
 import { Icosaedre } from '../world/Icosahedron';
 
-import { DragPanControls } from '../controls/DragPanControls';
+import { DragPanControls } from './DragPanControls';
 import { TerrainBrush } from './TerrainBrush';
 import { ObjectPlacer } from './ObjectPlacer';
 import { StopMover } from './StopMover';

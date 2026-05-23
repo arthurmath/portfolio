@@ -17,9 +17,9 @@ import { WorldObjects } from './world/WorldObjects';
 import { Icosaedre } from './world/Icosahedron';
 import { RainOverlay } from './world/Rain';
 
-import { Picker } from './controls/Picker';
+import { Picker } from './utils/Picker';
 
-import { Popup } from './ui/Popup';
+import { GlassPanel } from './world/GlassPanel';
 import { stops } from './data/stops';
 import { terrainData } from './data/terrain';
 import type { Section } from './types';
@@ -47,7 +47,7 @@ export class App {
   private isPopupOpen = false;
 
   private readonly picker: Picker;
-  private readonly popup: Popup;
+  private readonly glassPanel: GlassPanel;
 
   private flying = false;
   private wasUnderwater = true;
@@ -72,6 +72,9 @@ export class App {
 
     const sky = new Sky(this.camera, this.scene, this.renderer, skyColor);
     this.scene.add(sky.mesh);
+    this.glassPanel = new GlassPanel(this.scene);
+    this.glassPanel.setEnvironmentMap(sky.environmentMap);
+    this.glassPanel.onClose = this.handlePopupClosed;
 
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
@@ -140,9 +143,6 @@ export class App {
     this.picker.setTargets(this.stops.pickables);
     this.picker.onClick = this.handleStopClicked;
 
-    this.popup = new Popup();
-    this.popup.onClose = this.handlePopupClosed;
-
     this.loop.add(sky);
     this.loop.add(this.water);
     this.loop.add(grass);
@@ -153,7 +153,7 @@ export class App {
     this.loop.add({
       update: (dt: number) => {
         if (!this.flying && !this.isPopupOpen && this.pathPositionsCurve && this.pathLookAtsCurve && this.pathUpsCurve) {
-          this.scrollProgress += (this.targetScrollProgress - this.scrollProgress) * Math.min(1, dt * 5);
+          this.scrollProgress = THREE.MathUtils.damp(this.scrollProgress, this.targetScrollProgress, 2, dt);
           const pos = this.pathPositionsCurve.getPoint(this.scrollProgress);
           const lookAt = this.pathLookAtsCurve.getPoint(this.scrollProgress);
           const up = this.pathUpsCurve.getPoint(this.scrollProgress).normalize();
@@ -194,7 +194,7 @@ export class App {
   dispose(): void {
     this.loop.stop();
     this.picker.dispose();
-    this.popup.dispose();
+    this.glassPanel.dispose();
     this.detachResize();
     this.canvas.removeEventListener('wheel', this.handleWheel);
     gsap.killTweensOf(this.camera.position);
@@ -210,7 +210,14 @@ export class App {
   };
 
   private readonly handleStopClicked = (id: string): void => {
-    if (this.flying) return;
+    // Close-button or backdrop click while panel is open
+    if (id === '__panel_close__' || id === '__panel_backdrop__') {
+      this.glassPanel.close();
+      return;
+    }
+
+    if (this.flying || this.isPopupOpen) return;
+
     const section: Section | undefined = stops.find((s) => s.id === id);
     if (!section) return;
 
@@ -225,7 +232,9 @@ export class App {
       onComplete: () => {
         this.flying = false;
         this.isPopupOpen = true;
-        this.popup.open(section);
+        this.glassPanel.open(section, this.camera);
+        // Swap picker so only panel interactions are tested
+        this.picker.setTargets([this.glassPanel.closeTarget, this.glassPanel.backdropTarget]);
       },
     });
   };
@@ -233,7 +242,7 @@ export class App {
   private readonly handlePopupClosed = (): void => {
     if (this.flying) return;
     this.isPopupOpen = false;
-    // Animate back to the path would be nice, but for now we just let the 
-    // scroll tick re-position the camera on the next frame.
+    // Restore stop pickables so the scene is interactive again
+    this.picker.setTargets(this.stops.pickables);
   };
 }

@@ -3,7 +3,6 @@ import type { Updatable } from '../types';
 import waterVertexShader from './shaders/water.vert?raw';
 import waterFragmentShader from './shaders/water.frag?raw';
 
-const WATER_SIZE = 100;
 // The shader samples noise in world space, so the smallest noise wavelength
 // (~1 world unit at uWavesFrequency=1.07) must be covered by many segments
 // to avoid blocky polygons. The reference project uses a 2×2 plane with
@@ -11,6 +10,7 @@ const WATER_SIZE = 100;
 // proportionally higher segment count — 1024 gives ~10 verts/unit which
 // already looks smooth; bump to 2048 for parity with the reference look.
 const WATER_SEGMENTS = 1024;
+const WATER_SIZE = 100;
 
 interface WaterOptions {
   resolution?: number;

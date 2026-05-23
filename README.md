@@ -139,11 +139,11 @@ focusPos = markerPosition + viewDir * 7
 
 
 # Todo :
-plus de dampins sur le scroll cf portfolio eau awwwards
+
 Ajouter un déplacement de l'image qui suit la sourie
+Make sections text appear on apple glass like rounded panels
 Don't have to click on octogons, but glass panels should appear by themself if I'm close enought
 finir le chemin du scroll en haut de la montagne avec un coucher de soleil
-Make sections text appear on apple glass like rounded panels
 add a big water bubble somewhere (see youtube tuto)
 textures on the moutains
 make the app faster/lighter
