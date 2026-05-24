@@ -23,7 +23,8 @@ export const stops: Section[] = [
       1.5875792118258634,
       0.029197361258468613,
       1.6463935343148937
-    ]
+    ],
+    "appearanceProgress": 0.0
   },
   {
     "id": "jobs",
@@ -47,7 +48,8 @@ export const stops: Section[] = [
       0,
       -1.0438166489526912,
       0
-    ]
+    ],
+    "appearanceProgress": 0.43
   },
   {
     "id": "dev_projects",
@@ -71,7 +73,8 @@ export const stops: Section[] = [
       3.141592653589793,
       -1.1557246681737698,
       3.141592653589793
-    ]
+    ],
+    "appearanceProgress": 0.53
   },
   {
     "id": "skills",
@@ -95,7 +98,8 @@ export const stops: Section[] = [
       -3.141592653589793,
       -0.3530236088090742,
       -3.141592653589793
-    ]
+    ],
+    "appearanceProgress": 0.68
   },
   {
     "id": "other_projects",
@@ -107,7 +111,7 @@ export const stops: Section[] = [
     ],
     "color": 16742340,
     "content": {
-      "text": "I'm not currently looking for a job, but feel free to contact me at arthur.mathorel@gmail.com"
+      "text": "I'm not currently looking for a job, but feel free to contact me: \narthur.mathorel@gmail.com"
     },
     "modelPath": null,
     "panelPosition": [
@@ -119,6 +123,7 @@ export const stops: Section[] = [
       -3.141592653589793,
       0.8028370545794479,
       -3.141592653589793
-    ]
+    ],
+    "appearanceProgress": 0.9
   }
 ];

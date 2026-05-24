@@ -22,6 +22,8 @@ export interface Section {
   panelPosition?: Vec3;
   /** Fixed world rotation (Euler) for the glass panel. */
   panelRotation?: Vec3;
+  /** Progress (0-1) at which the panel appears. */
+  appearanceProgress?: number;
 }
 
 export interface Updatable {

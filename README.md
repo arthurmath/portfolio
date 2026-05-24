@@ -126,13 +126,11 @@ After opening the app, you can access <http://localhost:5175/editor.html/> to op
 
 # Todo :
 
-scroll telephone
 Ajouter un déplacement de l'image qui suit la sourie
 Glass panels should appear by themself if I'm close enought
 add a big water bubble somewhere (see youtube tuto)
 textures on the moutains
 make the app faster/lighter
-faire un schema de l'archi
 publier sur x et tagger threejs
 
 

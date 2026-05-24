@@ -39,6 +39,7 @@ export class App {
 
   private readonly glassPanel: GlassPanel;
   private readonly fixedPanels: Map<string, GlassPanel> = new Map();
+  private readonly panelTargetPositions: Map<string, THREE.Vector3> = new Map();
 
   private flying = false;
   private wasUnderwater = true;
@@ -99,6 +100,15 @@ export class App {
       panel.group.visible = true;
 
       this.fixedPanels.set(section.id, panel);
+      this.panelTargetPositions.set(section.id, panel.group.position.clone());
+
+      // Initial state: below ground and invisible (except for the first panel)
+      if (i > 0) {
+        panel.group.position.y -= 5;
+        panel.group.visible = false;
+      } else {
+        panel.group.visible = true;
+      }
     }
 
     const grass = new Grass(island);
@@ -173,6 +183,29 @@ export class App {
           this.camera.position.copy(pos);
           this.camera.up.copy(up);
           this.camera.lookAt(lookAt);
+
+          // Update panels elevation
+          for (let i = 0; i < stops.length; i++) {
+            const section = stops[i];
+            const panel = this.fixedPanels.get(section.id);
+            const targetPos = this.panelTargetPositions.get(section.id);
+            if (!panel || !targetPos || section.appearanceProgress === undefined) continue;
+
+            if (i === 0) {
+              // First panel is always visible and at its target position
+              panel.group.position.y = targetPos.y;
+              panel.group.visible = true;
+              continue;
+            }
+
+            const appearanceProgress = section.appearanceProgress;
+            // Animation happens over a 0.05 range of scrollProgress, starting at appearanceProgress
+            const animWindow = 0.05;
+            const t = THREE.MathUtils.smoothstep(this.scrollProgress, appearanceProgress, appearanceProgress + animWindow);
+
+            panel.group.position.y = targetPos.y - 5 * (1 - t);
+            panel.group.visible = t > 0;
+          }
         }
 
         const isUnderwater = this.camera.position.y < 0;
