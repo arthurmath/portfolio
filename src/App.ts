@@ -40,6 +40,7 @@ export class App {
   private readonly glassPanel: GlassPanel;
   private readonly fixedPanels: Map<string, GlassPanel> = new Map();
   private readonly panelTargetPositions: Map<string, THREE.Vector3> = new Map();
+  private readonly panelTargetRotations: Map<string, THREE.Euler> = new Map();
 
   private flying = false;
   private wasUnderwater = true;
@@ -101,11 +102,14 @@ export class App {
 
       this.fixedPanels.set(section.id, panel);
       this.panelTargetPositions.set(section.id, panel.group.position.clone());
+      this.panelTargetRotations.set(section.id, panel.group.rotation.clone());
 
-      // Initial state: below ground and invisible (except for the first panel)
+      // Initial state: below ground, invisible, small, and rotated (except for the first panel)
       if (i > 0) {
-        panel.group.position.y -= 5;
+        panel.group.position.y -= 3;
         panel.group.visible = false;
+        panel.group.scale.setScalar(0.01);
+        panel.group.rotation.y += Math.PI * 2;
       } else {
         panel.group.visible = true;
       }
@@ -189,21 +193,26 @@ export class App {
             const section = stops[i];
             const panel = this.fixedPanels.get(section.id);
             const targetPos = this.panelTargetPositions.get(section.id);
-            if (!panel || !targetPos || section.appearanceProgress === undefined) continue;
+            const targetRot = this.panelTargetRotations.get(section.id);
+            if (!panel || !targetPos || !targetRot || section.appearanceProgress === undefined) continue;
 
             if (i === 0) {
-              // First panel is always visible and at its target position
+              // First panel is always visible and at its target state
               panel.group.position.y = targetPos.y;
+              panel.group.rotation.copy(targetRot);
+              panel.group.scale.setScalar(1);
               panel.group.visible = true;
               continue;
             }
 
             const appearanceProgress = section.appearanceProgress;
             // Animation happens over a 0.05 range of scrollProgress, starting at appearanceProgress
-            const animWindow = 0.05;
+            const animWindow = 0.1;
             const t = THREE.MathUtils.smoothstep(this.scrollProgress, appearanceProgress, appearanceProgress + animWindow);
 
             panel.group.position.y = targetPos.y - 5 * (1 - t);
+            panel.group.scale.setScalar(THREE.MathUtils.lerp(0.001, 1, t));
+            panel.group.rotation.y = targetRot.y + (1 - t) * Math.PI * 2;
             panel.group.visible = t > 0;
           }
         }

@@ -126,8 +126,8 @@ After opening the app, you can access <http://localhost:5175/editor.html/> to op
 
 # Todo :
 
-Ajouter un déplacement de l'image qui suit la sourie
-Glass panels should appear by themself if I'm close enought
+ajouter deux objects : un sur le rond de sable, l'autre à la place de la pyramide
+Ajouter un déplacement de l'image qui suis la sourie
 add a big water bubble somewhere (see youtube tuto)
 textures on the moutains
 make the app faster/lighter

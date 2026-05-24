@@ -24,7 +24,7 @@ export const stops: Section[] = [
       0.029197361258468613,
       1.6463935343148937
     ],
-    "appearanceProgress": 0.0
+    "appearanceProgress": 0
   },
   {
     "id": "jobs",
@@ -74,7 +74,7 @@ export const stops: Section[] = [
       -1.1557246681737698,
       3.141592653589793
     ],
-    "appearanceProgress": 0.53
+    "appearanceProgress": 0.54
   },
   {
     "id": "skills",

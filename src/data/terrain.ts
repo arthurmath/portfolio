@@ -9845,6 +9845,102 @@ export const terrainData: TerrainData = {
     "heightOffset": 0
   },
   {
+    "id": "obj_17",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      5.731105713727029,
+      0.6420342748944989,
+      8.724475411048687
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_18",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      4.224151834205477,
+      0.6695469702275911,
+      -9.5844738531014
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_19",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      8.962982227199701,
+      0.6270466570294904,
+      -8.040306545598895
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_20",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      6.770200706701326,
+      0.9790108762924135,
+      -8.25627503090993
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_5",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      0.2708313463093255,
+      0.8132078545495371,
+      1.9791278947165114
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_6",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      -0.752831681827324,
+      0.9693073751372694,
+      -3.3747863288896536
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_7",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      -1.5646734419091182,
+      0.6282502877369875,
+      4.804065470874833
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_8",
+    "modelPath": "/models/Tree_curved.glb",
+    "position": [
+      -5.814865558690453,
+      0.7351811415373426,
+      -4.571065205235711
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
     "id": "obj_9",
     "modelPath": "/models/Tree.glb",
     "position": [
@@ -9999,102 +10095,6 @@ export const terrainData: TerrainData = {
     "rotationY": 0,
     "scale": 0.35,
     "heightOffset": 0
-  },
-  {
-    "id": "obj_17",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      5.731105713727029,
-      0.6420342748944989,
-      8.724475411048687
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_18",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      4.224151834205477,
-      0.6695469702275911,
-      -9.5844738531014
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_19",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      8.962982227199701,
-      0.6270466570294904,
-      -8.040306545598895
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_20",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      6.770200706701326,
-      0.9790108762924135,
-      -8.25627503090993
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_5",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      0.2708313463093255,
-      0.8132078545495371,
-      1.9791278947165114
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_6",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      -0.752831681827324,
-      0.9693073751372694,
-      -3.3747863288896536
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_7",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      -1.5646734419091182,
-      0.6282502877369875,
-      4.804065470874833
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_8",
-    "modelPath": "/models/Tree_curved.glb",
-    "position": [
-      -5.814865558690453,
-      0.7351811415373426,
-      -4.571065205235711
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
   }
 ],
   jake: {
@@ -10109,7 +10109,7 @@ export const terrainData: TerrainData = {
   icosahedron: {
   "position": [
     -4.878447904146527,
-    1.1163017350058446,
+    1.3163017350058446,
     8.989744899769573
   ],
   "rotationY": 0,
@@ -10175,7 +10175,7 @@ export const terrainData: TerrainData = {
   {
     "position": [
       -39.271121542760994,
-      9,
+      8,
       0.3414060052274759
     ],
     "lookAt": [
