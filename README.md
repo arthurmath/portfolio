@@ -5,6 +5,9 @@ bright blue water with animated grass, drag-to-pan + scroll-to-zoom camera
 (orientation locked), and 6 clickable stops that fly the camera in (GSAP)
 before opening an HTML popup with text/image.
 
+## Deployed app
+https://portfolio-arthurmaths-projects.vercel.app/
+
 ## Quick start
 
 ```bash
@@ -22,105 +25,86 @@ npm run preview    # serve the production build locally
 npm run typecheck  # Static Type Validation
 ```
 
-## Controls
+## Project Architecture
 
-- **Mouse drag** &mdash; pan the camera around the island (the camera's
-  orientation is fixed; only its position moves on the world XZ plane).
-- **Scroll wheel** &mdash; zoom in/out along the constant view direction.
-- **Click a marker** &mdash; the camera flies in and a popup opens.
-- **Esc / backdrop click / close button** &mdash; close the popup; the
-  camera flies back to its home pose.
+```mermaid
+graph TD
+    App[App.ts]
+    
+    subgraph Core
+        Renderer[Renderer.ts]
+        Camera[Camera.ts]
+        Loop[Loop.ts]
+    end
 
-## Project structure
+    subgraph World
+        Lights[Lights.ts]
+        Sky[Sky.ts]
+        Island[Island.ts]
+        Water[Water.ts]
+        Grass[Grass.ts]
+        Jake[Jake.ts]
+        WorldObjects[WorldObjects.ts]
+        Icosahedron[Icosahedron.ts]
+        Rain[Rain.ts]
+        GlassPanel[GlassPanel.ts]
+        WaterVert[shaders/water.vert]
+        WaterFrag[shaders/water.frag]
+    end
 
-```
-.
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── public/
-│   ├── models/         # GLB files here (poly-pizza.com etc.)
-│   └── images/         # Sky & popup illustrations
-└── src/
-    ├── main.ts                   # entry; boots the App
-    ├── App.ts                    # wires renderer, scene, world, controls, UI
-    ├── types.ts                  # shared types (Section, Vec3, Updatable)
-    ├── core/
-    │   ├── Renderer.ts           # WebGLRenderer + resize handler
-    │   ├── Camera.ts              # PerspectiveCamera + home pose
-    │   ├── Loop.ts                # rAF loop, Timer, update subscribers
-    │   └── AssetLoader.ts         # GLTFLoader wrapper with promise cache
-    ├── controls/
-    │   ├── DragPanControls.ts     # fixed-orientation pan + zoom (damped)
-    │   └── Picker.ts              # raycaster click vs drag dispatcher
-    ├── world/
-    │   ├── Lights.ts              # hemisphere + directional (no shadow map)
-    │   ├── Sky.ts                 # blue background + light fog
-    │   ├── Island.ts              # low-poly hill + cliffs
-    │   ├── Water.ts               # animated low-poly water disc
-    │   ├── Grass.ts               # 4500 instanced triangles + wind shader
-    │   └── Stops.ts               # builds clickable markers from sections
-    ├── ui/
-    │   ├── Popup.ts               # DOM overlay (open/close/Esc/backdrop)
-    │   └── popup.css
-    ├── data/
-    │   └── sections.ts            # the 6 portfolio stops
-    └── style.css
-```
+    subgraph Utils
+        AssetLoader[AssetLoader.ts]
+        SimplexNoise[SimplexNoise.ts]
+    end
 
-## Adding a new stop
+    subgraph Data
+        Stops[stops.ts]
+        Terrain[terrain.ts]
+    end
 
-Stops are data-driven from [`src/data/sections.ts`](src/data/sections.ts). To
-add a new one, append an entry to the `sections` array:
+    App --> Renderer
+    App --> Camera
+    App --> Loop
+    App --> Lights
+    App --> Sky
+    App --> Island
+    App --> Water
+    App --> Grass
+    App --> Jake
+    App --> WorldObjects
+    App --> Icosahedron
+    App --> Rain
+    App --> GlassPanel
+    App --> Stops
+    App --> Terrain
 
-```ts
-{
-  id: 'my-stop',
-  title: 'My Stop',
-  position: [3, 0.6, -1],         // world position of the marker on the island
-  focusPos: [6.85, 4.1, 3.4],     // where the camera lands when clicked
-  color: 0x6cd1ff,
-  content: {
-    text: 'Some description.',
-    image: '/images/my-stop.jpg', // optional, drop file in public/images/
-  },
-  modelPath: null,                 // or '/models/my-asset.glb', see below
-  modelScale: 1,                   // optional uniform scale for the GLB
-}
-```
+    Island --> SimplexNoise
+    WorldObjects --> AssetLoader
+    WorldObjects --> Terrain
+    Water --> WaterVert
+    Water --> WaterFrag
 
-### How `focusPos` is computed
+    classDef app fill:#f96,stroke:#333,stroke-width:4px;
+    classDef core fill:#69f,stroke:#333,stroke-width:2px;
+    classDef world fill:#6f9,stroke:#333,stroke-width:2px;
+    classDef utils fill:#f66,stroke:#333,stroke-width:2px;
+    classDef data fill:#ff6,stroke:#333,stroke-width:2px;
 
-The camera orientation is locked at startup; only its position moves. To
-frame a marker, place the camera along the constant view direction, in
-front of the marker:
+    class Renderer,Camera,Loop core;
+    class Lights,Sky,Island,Water,Grass,Jake,WorldObjects,Icosahedron,Rain,GlassPanel,WaterVert,WaterFrag world;
+    class AssetLoader,SimplexNoise utils;
+    class Stops,Terrain data;
 
-```
-viewDir = (HOME_POS - ISLAND_CENTER).normalized()  ~= (0.55, 0.5, 0.64)
-focusPos = markerPosition + viewDir * 7
+    linkStyle default stroke-width:2px,stroke:#333;
 ```
 
-(Tweak the `* 7` factor to zoom closer or further.)
+## App's editor
 
-## Adding a 3D model (poly-pizza.com etc.)
-
-1. Download a `.glb` file (poly-pizza.com works great for low-poly assets).
-2. Drop it into `public/models/` (e.g. `public/models/tree.glb`).
-3. Reference it from a section:
-
-   ```ts
-   modelPath: '/models/tree.glb',
-   modelScale: 1.2, // optional
-   ```
-
-   On startup, the placeholder diamond marker is replaced with the loaded
-   GLB. Click handling still works because the parent group holds the
-   `sectionId`.
+After opening the app, you can access <http://localhost:5175/editor.html/> to open the app's editor. You will be able to modify the island hills, water, objects, camera's path, glass panels etc. Move with OrbitControls and zoom with mouse scroll (In the menus, Orbitcontrol is available with right clic). Save your changes by clicking the button "Save to files", it will update the data/terraint.ts file containing the informations to create the island.
 
 ## Performance notes
 
-- No real-time shadows.
+- No real-time shadows (bad for performances).
 - One draw call for grass via `InstancedMesh`; the wind sway runs entirely
   in the vertex shader.
 - Water displacement is also vertex-shader-based; no CPU work per frame.
@@ -129,8 +113,10 @@ focusPos = markerPosition + viewDir * 7
   the low-poly look.
 
 
-
-
+## Credits : 
+- Water shader : Romain Hérault
+- 3D assets : poly pizza
+- Sky image : ChatGPT Image
 
 
 
@@ -140,13 +126,13 @@ focusPos = markerPosition + viewDir * 7
 
 # Todo :
 
+scroll telephone
 Ajouter un déplacement de l'image qui suit la sourie
-Make sections text appear on apple glass like rounded panels
-Don't have to click on octogons, but glass panels should appear by themself if I'm close enought
-finir le chemin du scroll en haut de la montagne avec un coucher de soleil
+Glass panels should appear by themself if I'm close enought
 add a big water bubble somewhere (see youtube tuto)
 textures on the moutains
 make the app faster/lighter
+faire un schema de l'archi
 publier sur x et tagger threejs
 
 
@@ -154,42 +140,16 @@ publier sur x et tagger threejs
 
 
 
-Sections : 
-Formation : Prep classes, A&M (try meshy with a picture of the building ?), Sorbonne, Centrale
-Jobs : EDF (quantum computing paper), Hexamind, Niji
-Dev Projects : SubwayAI, RaceAI, Kaggle notebooks, bitcoin, Newton fractales, vicfit app, magnetic simulation, vocal car agent, flappy AI
-Skills : Python, JS… + logos
-Other projects : Group theory paper, philosophical essay, AI consciousness company talk
-Hobbies : trumpet, travels, skateboard, football
 
 
-
-
-
-
-
-Shadows are bad for performances
-
-
-
-Credits : 
-- Water shader : Romain Hérault
-- 3D assets : poly pizza
-- Sky image : ChatGPT Image
 
 
 Meshy : convert 2D image to 3D models
-Sprite sheet AI : animate 2D image into multiple images to simulate movement
-iframe to render a 2D screen into a threejs 3D scene
-
 Tripo3D assets (tinyskies)
 https://polyhaven.com/
 Bruno Simon ressources
 ThreeJS Journey Selection
 Sketchfab 
-Poly pizza
-3D asset old (threes)
-Microsoft Trellis
 
 
 create a blender 3D scene of Les viviers camping

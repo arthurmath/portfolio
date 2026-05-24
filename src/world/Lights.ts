@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 
 export function createLights(): THREE.Object3D[] {
-  // Matching tinyskies DAY_PRESET
   const hemi = new THREE.HemisphereLight(0x80ccdd, 0x66aa44, 1.75);
   hemi.position.set(0, 50, 0);
 

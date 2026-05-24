@@ -11,7 +11,7 @@ export const stops: Section[] = [
     ],
     "color": 16739179,
     "content": {
-      "text": "I'm Arthur, a French AI engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it took me way further than I expected. Take a look at my portfolio! \n\nScroll up to continue"
+      "text": "I'm Arthur, a French AI engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it took me way further than I expected. Take a look at my portfolio! \n\nScroll up to continue ↑"
     },
     "modelPath": null,
     "panelPosition": [
@@ -39,9 +39,9 @@ export const stops: Section[] = [
     },
     "modelPath": null,
     "panelPosition": [
-      -2.277482731269423,
+      -2.5655188707954126,
       1.5855520689457598,
-      -10.490353696682732
+      -10.345043344905285
     ],
     "panelRotation": [
       0,
@@ -117,7 +117,7 @@ export const stops: Section[] = [
     ],
     "panelRotation": [
       -3.141592653589793,
-      0.8651425839289005,
+      0.8028370545794479,
       -3.141592653589793
     ]
   }

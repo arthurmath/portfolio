@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import gsap from 'gsap';
 
 import { createRenderer, attachResizeHandler } from './core/Renderer';
 import { createCamera } from './core/Camera';
@@ -15,18 +14,19 @@ import { Jake } from './world/Jake';
 import { WorldObjects } from './world/WorldObjects';
 import { Icosaedre } from './world/Icosahedron';
 import { RainOverlay } from './world/Rain';
-
 import { GlassPanel } from './world/GlassPanel';
+
 import { stops } from './data/stops';
 import { terrainData } from './data/terrain';
+
 
 export class App {
   private readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
-  private readonly scene = new THREE.Scene();
   private readonly camera: THREE.PerspectiveCamera;
-  private readonly loop = new Loop();
   private readonly assets = new AssetLoader();
+  private readonly scene = new THREE.Scene();
+  private readonly loop = new Loop();
 
   private readonly water: Water;
   private readonly rainOverlay: RainOverlay;
@@ -37,14 +37,13 @@ export class App {
   private pathLookAtsCurve: THREE.CatmullRomCurve3 | null = null;
   private pathUpsCurve: THREE.CatmullRomCurve3 | null = null;
 
-  private isPopupOpen = false;
-
   private readonly glassPanel: GlassPanel;
   private readonly fixedPanels: Map<string, GlassPanel> = new Map();
 
   private flying = false;
   private wasUnderwater = true;
   private dropletTimer = 0;
+  private lastTouchY = 0;
   private detachResize: () => void = () => { };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -76,7 +75,6 @@ export class App {
       GlassPanel.setGlassMetalness(gp.metalness);
       GlassPanel.setGlassReflectivity(gp.reflectivity);
     }
-    // this.glassPanel.onClose = this.handlePopupClosed; // No longer needed if all are visible
 
     // Create panels for all stops
     for (let i = 0; i < stops.length; i++) {
@@ -133,12 +131,6 @@ export class App {
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
 
-    const pipeGeo = new THREE.CylinderGeometry(10, 10, 20, 32, 1, true);
-    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x00008b, side: THREE.DoubleSide });
-    const pipe = new THREE.Mesh(pipeGeo, pipeMat);
-    pipe.position.set(-40, -10, 0);
-    // this.scene.add(pipe);
-
     this.rainOverlay = new RainOverlay();
 
     const path = terrainData.cameraPath || [];
@@ -158,10 +150,12 @@ export class App {
       const lookAt = this.pathLookAtsCurve.getPoint(0);
       const up = this.pathUpsCurve.getPoint(0).normalize();
       this.camera.position.copy(pos);
-      this.camera.up.copy(up);
       this.camera.lookAt(lookAt);
+      this.camera.up.copy(up);
     }
     this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
+    this.canvas.addEventListener('touchstart', this.handleTouchStart, { passive: true });
+    this.canvas.addEventListener('touchmove', this.handleTouchMove, { passive: false });
 
     this.loop.add(sky);
     this.loop.add(this.water);
@@ -171,7 +165,7 @@ export class App {
 
     this.loop.add({
       update: (dt: number) => {
-        if (!this.flying && !this.isPopupOpen && this.pathPositionsCurve && this.pathLookAtsCurve && this.pathUpsCurve) {
+        if (!this.flying && this.pathPositionsCurve && this.pathLookAtsCurve && this.pathUpsCurve) {
           this.scrollProgress = THREE.MathUtils.damp(this.scrollProgress, this.targetScrollProgress, 2, dt);
           const pos = this.pathPositionsCurve.getPoint(this.scrollProgress);
           const lookAt = this.pathLookAtsCurve.getPoint(this.scrollProgress);
@@ -192,7 +186,7 @@ export class App {
           this.dropletTimer -= dt;
         }
 
-        // Rain duration: Fade out droplets over the last 2 seconds
+        // Rain duration: Fade out droplets over the last 3 seconds
         const rainWeight = Math.max(0, Math.min(1, this.dropletTimer / 3.0));
         this.rainOverlay.update(dt, rainWeight);
       }
@@ -215,15 +209,35 @@ export class App {
     this.glassPanel.dispose();
     this.detachResize();
     this.canvas.removeEventListener('wheel', this.handleWheel);
-    gsap.killTweensOf(this.camera.position);
+    this.canvas.removeEventListener('touchstart', this.handleTouchStart);
+    this.canvas.removeEventListener('touchmove', this.handleTouchMove);
     this.rainOverlay.dispose();
     this.renderer.dispose();
   }
 
   private readonly handleWheel = (e: WheelEvent): void => {
     e.preventDefault();
-    if (this.flying || this.isPopupOpen) return;
+    if (this.flying) return;
     this.targetScrollProgress -= e.deltaY * 0.00004; // reduced scroll sensitivity
     this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
+  };
+
+  private readonly handleTouchStart = (e: TouchEvent): void => {
+    if (e.touches.length > 0) {
+      this.lastTouchY = e.touches[0].clientY;
+    }
+  };
+
+  private readonly handleTouchMove = (e: TouchEvent): void => {
+    if (this.flying || e.touches.length === 0) return;
+    const touchY = e.touches[0].clientY;
+    const deltaY = this.lastTouchY - touchY;
+    this.lastTouchY = touchY;
+
+    // We use a slightly higher sensitivity for touch to make it feel responsive
+    this.targetScrollProgress -= deltaY * 0.0005;
+    this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
+
+    if (e.cancelable) e.preventDefault();
   };
 }
