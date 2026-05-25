@@ -17,11 +17,19 @@ export interface TerrainData {
     position: Vec3;
     rotationY: number;
     scale: number;
+    heightOffset?: number;
   };
   icosahedron?: {
     position: Vec3;
     rotationY: number;
     scale: number;
+    heightOffset?: number;
+  };
+  qubit?: {
+    position: Vec3;
+    rotationY: number;
+    scale: number;
+    heightOffset?: number;
   };
   water?: {
     resolution: number;
@@ -9548,9 +9556,9 @@ export const terrainData: TerrainData = {
     "id": "obj_24",
     "modelPath": "/models/Osselait.glb",
     "position": [
-      2.7083680244877666,
-      1.5814474129605574,
-      7.309755755239024
+      2.3359698681096424,
+      1.53439972913071,
+      7.933128965822744
     ],
     "rotationY": 1.4,
     "scale": 1.9,
@@ -9650,198 +9658,6 @@ export const terrainData: TerrainData = {
     ],
     "rotationY": 2.1,
     "scale": 0.8,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_1",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      8.38387726667385,
-      0.5980686167423026,
-      -1.737873685507096
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_2",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      8.848423471312483,
-      0.6908974166135522,
-      0.9585693617696318
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_3",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      8.630806948125615,
-      0.5061805141027493,
-      4.250083294622437
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_4",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      10.15736668355899,
-      0.5828135449237353,
-      1.0483140292750708
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_5",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      10.450562722591915,
-      0.5948155386377323,
-      -2.071639715879863
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_6",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      8.316561933778255,
-      0.5589100040949395,
-      7.960133316747509
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_7",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      5.790250353400289,
-      0.7280552310972412,
-      -9.044161296389943
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_8",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      -1.0563819067388394,
-      0.5383988898390024,
-      -10.813452843347703
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_1",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      10.071120203446291,
-      0.6762974570442566,
-      -0.5434703550409714
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_2",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      11.112012460677022,
-      0.6391222406091437,
-      4.930288833558093
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_3",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      9.439853599233999,
-      0.6679745270940174,
-      -3.8607179568234624
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_4",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      1.7094208621354987,
-      0.5828052324390534,
-      -9.69440587290912
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_13",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      0.13047454863834673,
-      0.963311450491311,
-      -0.31750297820677287
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_14",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      -3.2765542655043767,
-      0.7745087290557926,
-      6.065448890072211
-    ],
-    "rotationY": 1.7,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_15",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      7.720708259774906,
-      0.4491189067078274,
-      9.301514350183613
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_16",
-    "modelPath": "/models/Pine.glb",
-    "position": [
-      9.711168083116291,
-      0.5878968456243676,
-      6.525780443779286
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
     "heightOffset": 0
   },
   {
@@ -10095,25 +9911,229 @@ export const terrainData: TerrainData = {
     "rotationY": 0,
     "scale": 0.35,
     "heightOffset": 0
+  },
+  {
+    "id": "obj_1",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      8.38387726667385,
+      0.5980686167423026,
+      -1.737873685507096
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_2",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      8.848423471312483,
+      0.6908974166135522,
+      0.9585693617696318
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_3",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      8.630806948125615,
+      0.5061805141027493,
+      4.250083294622437
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_4",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      10.15736668355899,
+      0.5828135449237353,
+      1.0483140292750708
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_5",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      10.450562722591915,
+      0.5948155386377323,
+      -2.071639715879863
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_6",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      8.316561933778255,
+      0.5589100040949395,
+      7.960133316747509
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_7",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      5.790250353400289,
+      0.7280552310972412,
+      -9.044161296389943
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_8",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      -1.0563819067388394,
+      0.5383988898390024,
+      -10.813452843347703
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_1",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      10.071120203446291,
+      0.6762974570442566,
+      -0.5434703550409714
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_2",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      11.112012460677022,
+      0.6391222406091437,
+      4.930288833558093
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_3",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      9.439853599233999,
+      0.6679745270940174,
+      -3.8607179568234624
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_4",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      1.7094208621354987,
+      0.5828052324390534,
+      -9.69440587290912
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_13",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      0.13047454863834673,
+      0.963311450491311,
+      -0.31750297820677287
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_14",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      -3.2765542655043767,
+      0.7745087290557926,
+      6.065448890072211
+    ],
+    "rotationY": 1.7,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_15",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      7.720708259774906,
+      0.4491189067078274,
+      9.301514350183613
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_16",
+    "modelPath": "/models/Pine.glb",
+    "position": [
+      9.711168083116291,
+      0.5878968456243676,
+      6.525780443779286
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
   }
 ],
   jake: {
   "position": [
-    4.806547179756777,
-    0.7962473800729164,
-    -6.900930147358068
+    6.948495160043455,
+    0.8787679132481662,
+    0.29313527532179684
   ],
-  "rotationY": 1.65,
-  "scale": 1
+  "rotationY": 1.2,
+  "scale": 1,
+  "heightOffset": 0.15
 },
   icosahedron: {
   "position": [
     -4.878447904146527,
-    1.3163017350058446,
+    1.107229464469861,
     8.989744899769573
   ],
   "rotationY": 0,
-  "scale": 0.9
+  "scale": 0.9,
+  "heightOffset": 1
+},
+  qubit: {
+  "position": [
+    0.6665573139202632,
+    1.6832890677583114,
+    -8.62543777760327
+  ],
+  "rotationY": 0,
+  "scale": 0.25,
+  "heightOffset": 0.95
 },
   water: {
   "resolution": 426,

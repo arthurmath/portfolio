@@ -12,6 +12,7 @@ import { Water } from '../world/Water';
 import { Grass } from '../world/Grass';
 import { Jake } from '../world/Jake';
 import { Icosaedre } from '../world/Icosahedron';
+import { Qubit } from '../world/Qubit';
 import { GlassPanel } from '../world/GlassPanel';
 
 import { DragPanControls } from './DragPanControls';
@@ -43,6 +44,7 @@ export class EditorApp {
   readonly glassPanels: Map<string, GlassPanel> = new Map();
   readonly jake: Jake;
   readonly icosahedron: Icosaedre;
+  readonly qubit: Qubit;
 
   private readonly controls: DragPanControls;
   readonly brush: TerrainBrush;
@@ -110,6 +112,19 @@ export class EditorApp {
     this.scene.add(this.icosahedron.group);
     this.loop.add(this.icosahedron);
 
+    this.qubit = new Qubit(terrainData.qubit?.scale ?? 1);
+    if (terrainData.qubit) {
+      this.qubit.group.position.set(...terrainData.qubit.position);
+      this.qubit.group.rotation.y = terrainData.qubit.rotationY;
+    } else {
+      const qX = -3;
+      const qZ = 5;
+      const qY = this.island.getElevationAt(qX, qZ) + 1;
+      this.qubit.group.position.set(qX, qY, qZ);
+    }
+    this.scene.add(this.qubit.group);
+    this.loop.add(this.qubit);
+
     this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(this.sky.environmentMap);
     this.water.mesh.layers.set(1);
@@ -135,7 +150,7 @@ export class EditorApp {
       panel.setEnvironmentMap(this.sky.environmentMap);
       panel.updateContent(section);
       this.glassPanels.set(section.id, panel);
-      
+
       if (section.panelPosition) {
         panel.group.position.set(...section.panelPosition);
         if (section.panelRotation) {
@@ -177,8 +192,18 @@ export class EditorApp {
 
     this.specialMover = new SpecialObjectMover(
       this.camera, this.canvas, this.island, this.scene,
-      this.jake, this.icosahedron,
+      this.jake, this.icosahedron, this.qubit,
     );
+
+    if (terrainData.jake?.heightOffset !== undefined) {
+      this.specialMover.setHeightOffset('jake', terrainData.jake.heightOffset);
+    }
+    if (terrainData.icosahedron?.heightOffset !== undefined) {
+      this.specialMover.setHeightOffset('icosahedron', terrainData.icosahedron.heightOffset);
+    }
+    if (terrainData.qubit?.heightOffset !== undefined) {
+      this.specialMover.setHeightOffset('qubit', terrainData.qubit.heightOffset);
+    }
 
     this.pathMover = new CameraPathMover(
       this.camera, this.canvas, this.scene,
@@ -300,11 +325,19 @@ export class EditorApp {
       `    position: Vec3;`,
       `    rotationY: number;`,
       `    scale: number;`,
+      `    heightOffset?: number;`,
       `  };`,
       `  icosahedron?: {`,
       `    position: Vec3;`,
       `    rotationY: number;`,
       `    scale: number;`,
+      `    heightOffset?: number;`,
+      `  };`,
+      `  qubit?: {`,
+      `    position: Vec3;`,
+      `    rotationY: number;`,
+      `    scale: number;`,
+      `    heightOffset?: number;`,
       `  };`,
       `  water?: {`,
       `    resolution: number;`,
@@ -348,11 +381,19 @@ export class EditorApp {
         position: this.jake.group.position.toArray(),
         rotationY: this.jake.group.rotation.y,
         scale: this.jake.group.scale.x,
+        heightOffset: this.specialMover.heightOffsets['jake'],
       }, null, 2)},`,
       `  icosahedron: ${JSON.stringify({
         position: this.icosahedron.group.position.toArray(),
         rotationY: this.icosahedron.group.rotation.y,
         scale: this.icosahedron.group.scale.x,
+        heightOffset: this.specialMover.heightOffsets['icosahedron'],
+      }, null, 2)},`,
+      `  qubit: ${JSON.stringify({
+        position: this.qubit.group.position.toArray(),
+        rotationY: this.qubit.group.rotation.y,
+        scale: this.qubit.group.scale.x,
+        heightOffset: this.specialMover.heightOffsets['qubit'],
       }, null, 2)},`,
       `  water: ${JSON.stringify(this.exportWaterData(), null, 2)},`,
       `  cameraPath: ${JSON.stringify(this.pathMover.getPoints(), null, 2)},`,

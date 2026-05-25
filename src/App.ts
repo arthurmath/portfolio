@@ -13,6 +13,7 @@ import { Grass } from './world/Grass';
 import { Jake } from './world/Jake';
 import { WorldObjects } from './world/WorldObjects';
 import { Icosaedre } from './world/Icosahedron';
+import { Qubit } from './world/Qubit';
 import { RainOverlay } from './world/Rain';
 import { GlassPanel } from './world/GlassPanel';
 
@@ -137,6 +138,13 @@ export class App {
       this.scene.add(icosaedre.group);
     }
 
+    const qubit = new Qubit(terrainData.qubit?.scale ?? 1);
+    if (terrainData.qubit) {
+      qubit.group.position.set(...terrainData.qubit.position);
+      qubit.group.rotation.y = terrainData.qubit.rotationY;
+      this.scene.add(qubit.group);
+    }
+
     this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(sky.environmentMap);
     // Keep the water on its own layer so the cube camera (which only renders
@@ -176,6 +184,7 @@ export class App {
     this.loop.add(grass);
     this.loop.add(jake);
     this.loop.add(icosaedre);
+    this.loop.add(qubit);
 
     this.loop.add({
       update: (dt: number) => {

@@ -377,7 +377,7 @@ export class EditorUI {
     sec.appendChild(sectionTitle('Special Objects'));
 
     const hint = el('div', 'ep-info');
-    hint.innerHTML = 'Click Jake or the Icosahedron to select,<br>then drag to reposition them.';
+    hint.innerHTML = 'Click Jake, the Icosahedron or the Qubit to select,<br>then drag to reposition them.';
     sec.appendChild(hint);
 
     sec.appendChild(slider({
@@ -394,6 +394,14 @@ export class EditorUI {
       value: 1,
       fmt: (v) => `×${v.toFixed(2)}`,
       onChange: (v) => { this.app.specialMover.setSelectedScale(v); },
+    }));
+
+    sec.appendChild(slider({
+      label: 'Height Offset',
+      min: -2, max: 10, step: 0.05,
+      value: 0,
+      fmt: (v) => `${v > 0 ? '+' : ''}${v.toFixed(2)}`,
+      onChange: (v) => { this.app.specialMover.setSelectedHeightOffset(v); },
     }));
 
     const selInfo = el('div', 'ep-info ep-info--highlight');
@@ -701,11 +709,12 @@ export class EditorUI {
     if (type) {
       const rot = this.app.specialMover.getSelectedRotation();
       const scale = this.app.specialMover.getSelectedScale();
+      const height = this.app.specialMover.getSelectedHeightOffset();
 
       const sliders = this.specialSection.querySelectorAll<HTMLInputElement>('input[type="range"]');
       const valEls = this.specialSection.querySelectorAll<HTMLElement>('.ep-value');
 
-      if (sliders.length >= 2 && valEls.length >= 2) {
+      if (sliders.length >= 3 && valEls.length >= 3) {
         // Rotation
         sliders[0].value = String(rot);
         valEls[0].textContent = `${Math.round(rot * 180 / Math.PI)}°`;
@@ -713,6 +722,10 @@ export class EditorUI {
         // Scale
         sliders[1].value = String(scale);
         valEls[1].textContent = `×${scale.toFixed(2)}`;
+
+        // Height
+        sliders[2].value = String(height);
+        valEls[2].textContent = `${height > 0 ? '+' : ''}${height.toFixed(2)}`;
       }
     }
   }

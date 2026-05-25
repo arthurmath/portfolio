@@ -118,7 +118,7 @@ After opening the app, you can access <http://localhost:5175/editor.html/> to op
 - 3D assets : poly pizza
 - Sky image : ChatGPT Image
 
-
+Developed on Cursor
 
 
 

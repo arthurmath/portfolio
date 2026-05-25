@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import type { Island } from '../world/Island';
 import type { Jake } from '../world/Jake';
 import type { Icosaedre } from '../world/Icosahedron';
+import type { Qubit } from '../world/Qubit';
 
-export type SpecialObjectType = 'jake' | 'icosahedron';
+export type SpecialObjectType = 'jake' | 'icosahedron' | 'qubit';
 
 export class SpecialObjectMover {
   private active = false;
@@ -18,11 +19,18 @@ export class SpecialObjectMover {
   private readonly scene: THREE.Scene;
   private readonly jake: Jake;
   private readonly icosahedron: Icosaedre;
+  private readonly qubit: Qubit;
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly ndc = new THREE.Vector2();
 
   private readonly selectionBox: THREE.BoxHelper;
+
+  readonly heightOffsets: Record<SpecialObjectType, number> = {
+    jake: 0,
+    icosahedron: 1,
+    qubit: 1,
+  };
 
   private readonly _onPointerDown: (e: PointerEvent) => void;
   private readonly _onPointerMove: (e: PointerEvent) => void;
@@ -37,6 +45,7 @@ export class SpecialObjectMover {
     scene: THREE.Scene,
     jake: Jake,
     icosahedron: Icosaedre,
+    qubit: Qubit,
   ) {
     this.camera = camera;
     this.canvas = canvas;
@@ -44,6 +53,7 @@ export class SpecialObjectMover {
     this.scene = scene;
     this.jake = jake;
     this.icosahedron = icosahedron;
+    this.qubit = qubit;
 
     this.selectionBox = new THREE.BoxHelper(new THREE.Mesh(), 0xffff00);
     this.selectionBox.visible = false;
@@ -72,28 +82,46 @@ export class SpecialObjectMover {
 
   setSelectedRotation(rotY: number): void {
     if (!this.selected) return;
-    const obj = this.selected === 'jake' ? this.jake : this.icosahedron;
+    const obj = this.selected === 'jake' ? this.jake : this.selected === 'icosahedron' ? this.icosahedron : this.qubit;
     obj.group.rotation.y = rotY;
     this.selectionBox.update();
   }
 
   getSelectedRotation(): number {
     if (!this.selected) return 0;
-    const obj = this.selected === 'jake' ? this.jake : this.icosahedron;
+    const obj = this.selected === 'jake' ? this.jake : this.selected === 'icosahedron' ? this.icosahedron : this.qubit;
     return obj.group.rotation.y;
   }
 
   setSelectedScale(scale: number): void {
     if (!this.selected) return;
-    const obj = this.selected === 'jake' ? this.jake : this.icosahedron;
+    const obj = this.selected === 'jake' ? this.jake : this.selected === 'icosahedron' ? this.icosahedron : this.qubit;
     obj.group.scale.setScalar(scale);
     this.selectionBox.update();
   }
 
   getSelectedScale(): number {
     if (!this.selected) return 1;
-    const obj = this.selected === 'jake' ? this.jake : this.icosahedron;
+    const obj = this.selected === 'jake' ? this.jake : this.selected === 'icosahedron' ? this.icosahedron : this.qubit;
     return obj.group.scale.x;
+  }
+
+  setHeightOffset(type: SpecialObjectType, offset: number): void {
+    this.heightOffsets[type] = offset;
+    const group = type === 'jake' ? this.jake.group : type === 'icosahedron' ? this.icosahedron.group : this.qubit.group;
+    const terrainY = this.island.getElevationAt(group.position.x, group.position.z);
+    group.position.y = terrainY + offset;
+    if (this.selected === type) this.selectionBox.update();
+  }
+
+  setSelectedHeightOffset(offset: number): void {
+    if (!this.selected) return;
+    this.setHeightOffset(this.selected, offset);
+  }
+
+  getSelectedHeightOffset(): number {
+    if (!this.selected) return 0;
+    return this.heightOffsets[this.selected];
   }
 
   dispose(): void {
@@ -127,13 +155,16 @@ export class SpecialObjectMover {
     
     const icosahedronHits = this.raycaster.intersectObject(this.icosahedron.group, true);
     if (icosahedronHits.length > 0) return 'icosahedron';
+
+    const qubitHits = this.raycaster.intersectObject(this.qubit.group, true);
+    if (qubitHits.length > 0) return 'qubit';
     
     return null;
   }
 
   private select(type: SpecialObjectType): void {
     this.selected = type;
-    const obj = type === 'jake' ? this.jake : this.icosahedron;
+    const obj = type === 'jake' ? this.jake : type === 'icosahedron' ? this.icosahedron : this.qubit;
     this.selectionBox.setFromObject(obj.group);
     this.selectionBox.visible = true;
     this.onSelectionChange?.(type);
@@ -166,8 +197,8 @@ export class SpecialObjectMover {
     const pt = this.hitTerrain(e.clientX, e.clientY);
     if (!pt) return;
 
-    const obj = this.selected === 'jake' ? this.jake : this.icosahedron;
-    const yOffset = this.selected === 'icosahedron' ? 1 : 0;
+    const obj = this.selected === 'jake' ? this.jake : this.selected === 'icosahedron' ? this.icosahedron : this.qubit;
+    const yOffset = this.heightOffsets[this.selected];
     obj.group.position.set(pt.x, pt.y + yOffset, pt.z);
     this.selectionBox.update();
   }

@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "gsap": "^3.13.0",
     "three": "^0.183.2"
   },
   "devDependencies": {
