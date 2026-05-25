@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { createRenderer, attachResizeHandler } from './core/Renderer';
 import { createCamera } from './core/Camera';
 import { Loop } from './core/Loop';
-import { AssetLoader } from './utils/AssetLoader';
 
 import { createLights } from './world/Lights';
 import { Sky } from './world/Sky';
@@ -19,6 +18,9 @@ import { GlassPanel } from './world/GlassPanel';
 
 import { stops } from './data/stops';
 import { terrainData } from './data/terrain';
+
+import { AssetLoader } from './utils/AssetLoader';
+import { QuaternionCurve } from './utils/Quaternions';
 
 
 export class App {
@@ -41,8 +43,7 @@ export class App {
   private scrollProgress = 0;
   private targetScrollProgress = 0;
   private pathPositionsCurve: THREE.CatmullRomCurve3 | null = null;
-  private pathLookAtsCurve: THREE.CatmullRomCurve3 | null = null;
-  private pathUpsCurve: THREE.CatmullRomCurve3 | null = null;
+  private pathQuaternionsCurve: QuaternionCurve | null = null;
 
   private flying = false;
   private wasUnderwater = true;
@@ -152,22 +153,20 @@ export class App {
     const path = terrainData.cameraPath || [];
     if (path.length > 1) {
       this.pathPositionsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.position)));
-      this.pathLookAtsCurve = new THREE.CatmullRomCurve3(path.map(p => new THREE.Vector3(...p.lookAt)));
 
-      this.pathUpsCurve = new THREE.CatmullRomCurve3(path.map(p => {
+      const quaternions = path.map(p => {
         const dummyCam = new THREE.PerspectiveCamera();
         dummyCam.position.set(...p.position);
         dummyCam.lookAt(new THREE.Vector3(...p.lookAt));
         dummyCam.rotateZ(p.roll ?? 0);
-        return new THREE.Vector3(0, 1, 0).applyQuaternion(dummyCam.quaternion).normalize();
-      }));
+        return dummyCam.quaternion.clone();
+      });
+      this.pathQuaternionsCurve = new QuaternionCurve(quaternions);
 
       const pos = this.pathPositionsCurve.getPoint(0);
-      const lookAt = this.pathLookAtsCurve.getPoint(0);
-      const up = this.pathUpsCurve.getPoint(0).normalize();
+      const quat = this.pathQuaternionsCurve.getPoint(0);
       this.camera.position.copy(pos);
-      this.camera.lookAt(lookAt);
-      this.camera.up.copy(up);
+      this.camera.quaternion.copy(quat);
     }
     this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
     this.canvas.addEventListener('touchstart', this.handleTouchStart, { passive: true });
@@ -182,14 +181,12 @@ export class App {
 
     this.loop.add({
       update: (dt: number) => {
-        if (!this.flying && this.pathPositionsCurve && this.pathLookAtsCurve && this.pathUpsCurve) {
+        if (!this.flying && this.pathPositionsCurve && this.pathQuaternionsCurve) {
           this.scrollProgress = THREE.MathUtils.damp(this.scrollProgress, this.targetScrollProgress, 2, dt);
           const pos = this.pathPositionsCurve.getPoint(this.scrollProgress);
-          const lookAt = this.pathLookAtsCurve.getPoint(this.scrollProgress);
-          const up = this.pathUpsCurve.getPoint(this.scrollProgress).normalize();
+          const quat = this.pathQuaternionsCurve.getPoint(this.scrollProgress);
           this.camera.position.copy(pos);
-          this.camera.up.copy(up);
-          this.camera.lookAt(lookAt);
+          this.camera.quaternion.copy(quat);
 
           // Update panels elevation
           for (let i = 0; i < stops.length; i++) {

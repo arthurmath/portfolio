@@ -74,7 +74,7 @@ export const stops: Section[] = [
       -1.0476522971446522,
       3.141592653589793
     ],
-    "appearanceProgress": 0.50
+    "appearanceProgress": 0.52
   },
   {
     "id": "skills",
@@ -99,7 +99,7 @@ export const stops: Section[] = [
       -0.06888924100758229,
       -3.141592653589793
     ],
-    "appearanceProgress": 0.64
+    "appearanceProgress": 0.66
   },
   {
     "id": "other_projects",
@@ -127,5 +127,3 @@ export const stops: Section[] = [
     "appearanceProgress": 0.85
   }
 ];
-
-// Flappy AI: 2D game where generations of neural networks learn to fly with genetic algorithm.
