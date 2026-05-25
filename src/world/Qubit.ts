@@ -89,7 +89,7 @@ export class Qubit implements Updatable {
         const lineMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
         const lineThickness = 0.01;
         const lineRadius = 1.01; // Slightly larger than sphere to avoid z-fighting
-        const angle = 0.6;
+        const angle = 0.7;
 
         // Equator
         this.createLatitudeLine(0, lineRadius, lineThickness, lineMaterial);
@@ -111,9 +111,9 @@ export class Qubit implements Updatable {
         this.material.uniforms.uTime.value = elapsed;
 
         // Optional: slow rotation for better visualization
-        this.innerGroup.rotation.y += delta * 0.2;
+        this.innerGroup.rotation.y += delta * 0.3;
 
         // Bobbing effect
-        this.innerGroup.position.y = Math.sin(elapsed * 0.5) * 0.1;
+        this.innerGroup.position.y = Math.sin(elapsed * 1.6) * 0.2;
     }
 }

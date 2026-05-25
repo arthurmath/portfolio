@@ -126,11 +126,8 @@ Developed on Cursor
 
 # Todo :
 
-meshy blason
-qubit
-ajouter deux objects : un sur le rond de sable, l'autre à la place de la pyramide
+ajouter un objet sur le rond de sable
 Ajouter un déplacement de l'image qui suis la sourie
-add a big water bubble somewhere (see youtube tuto)
 textures on the moutains
 make the app faster/lighter
 publier sur x et tagger threejs

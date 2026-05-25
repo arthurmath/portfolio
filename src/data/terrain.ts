@@ -9628,11 +9628,11 @@ export const terrainData: TerrainData = {
     "id": "obj_1",
     "modelPath": "/models/Palm_Tree.glb",
     "position": [
-      1.8920157982967005,
-      0.2417449277168373,
-      12.908531940372075
+      0.09189035968466741,
+      0.37987372839643463,
+      11.389097334261358
     ],
-    "rotationY": 0,
+    "rotationY": 0.05,
     "scale": 0.8,
     "heightOffset": 0
   },
@@ -9657,6 +9657,18 @@ export const terrainData: TerrainData = {
       2.8023052151963164
     ],
     "rotationY": 2.1,
+    "scale": 0.8,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_1",
+    "modelPath": "/models/Palm_Tree.glb",
+    "position": [
+      2.885655843709783,
+      0.66564673564727,
+      10.255575273395559
+    ],
+    "rotationY": 0.6,
     "scale": 0.8,
     "heightOffset": 0
   },
@@ -9751,162 +9763,6 @@ export const terrainData: TerrainData = {
       -5.814865558690453,
       0.7351811415373426,
       -4.571065205235711
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_9",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      7.057343759989823,
-      0.6634987675131025,
-      -6.584572323322364
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_10",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      9.349757189175058,
-      0.6434540513586455,
-      -5.946606402847353
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_11",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      7.965882280542038,
-      0.49967351284123485,
-      6.176026735925571
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_12",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      10.90135838246878,
-      0.5553855650401811,
-      3.0504061786559156
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_13",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      6.80403087703656,
-      0.5458104837460942,
-      3.4775149949928874
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_14",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      9.92068440122929,
-      0.46627893241520724,
-      8.731043362910107
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_15",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      4.562566801566184,
-      0.5535545678862146,
-      7.324690543944094
-    ],
-    "rotationY": 3.1,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_16",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      6.888115675855987,
-      0.5858461446589533,
-      10.568575818080728
-    ],
-    "rotationY": 0,
-    "scale": 0.45,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_9",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      -0.20499401873343892,
-      0.8871069294731306,
-      3.6883717314092035
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_10",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      1.3562517691869296,
-      0.7275706489517759,
-      -2.0624327119404926
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_11",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      -3.6570455169762752,
-      0.6459988609955474,
-      -2.6429257407832942
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_12",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      1.787272876820829,
-      0.9287941765939429,
-      1.2771747207324822
-    ],
-    "rotationY": 0,
-    "scale": 0.35,
-    "heightOffset": 0
-  },
-  {
-    "id": "obj_2",
-    "modelPath": "/models/Tree.glb",
-    "position": [
-      -1.8275906026206563,
-      0.9131838707644846,
-      -4.517067815960021
     ],
     "rotationY": 0,
     "scale": 0.35,
@@ -10103,6 +9959,162 @@ export const terrainData: TerrainData = {
     "rotationY": 0,
     "scale": 0.35,
     "heightOffset": 0
+  },
+  {
+    "id": "obj_9",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      7.057343759989823,
+      0.6634987675131025,
+      -6.584572323322364
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_10",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      9.349757189175058,
+      0.6434540513586455,
+      -5.946606402847353
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_11",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      7.965882280542038,
+      0.49967351284123485,
+      6.176026735925571
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_12",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      10.90135838246878,
+      0.5553855650401811,
+      3.0504061786559156
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_13",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      6.80403087703656,
+      0.5458104837460942,
+      3.4775149949928874
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_14",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      9.92068440122929,
+      0.46627893241520724,
+      8.731043362910107
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_15",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      4.562566801566184,
+      0.5535545678862146,
+      7.324690543944094
+    ],
+    "rotationY": 3.1,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_16",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      6.888115675855987,
+      0.5858461446589533,
+      10.568575818080728
+    ],
+    "rotationY": 0,
+    "scale": 0.45,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_9",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      -0.20499401873343892,
+      0.8871069294731306,
+      3.6883717314092035
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_10",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      1.3562517691869296,
+      0.7275706489517759,
+      -2.0624327119404926
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_11",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      -3.6570455169762752,
+      0.6459988609955474,
+      -2.6429257407832942
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_12",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      1.787272876820829,
+      0.9287941765939429,
+      1.2771747207324822
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
+  },
+  {
+    "id": "obj_2",
+    "modelPath": "/models/Tree.glb",
+    "position": [
+      -1.8275906026206563,
+      0.9131838707644846,
+      -4.517067815960021
+    ],
+    "rotationY": 0,
+    "scale": 0.35,
+    "heightOffset": 0
   }
 ],
   jake: {
@@ -10136,7 +10148,7 @@ export const terrainData: TerrainData = {
   "heightOffset": 0.95
 },
   water: {
-  "resolution": 426,
+  "resolution": 650,
   "opacity": 1,
   "wavesAmplitude": 0.086,
   "wavesFrequency": 0.35,
@@ -10147,10 +10159,10 @@ export const terrainData: TerrainData = {
   "troughColor": "#fafafa",
   "surfaceColor": "#c7d8ff",
   "peakColor": "#bbd8e0",
-  "peakThreshold": 0.08,
-  "troughThreshold": -0.01,
-  "fresnelScale": 0.8,
-  "fresnelPower": 0.5
+  "peakThreshold": 0.11,
+  "troughThreshold": 0.1,
+  "fresnelScale": 0.86,
+  "fresnelPower": 0.4
 },
   cameraPath: [
   {

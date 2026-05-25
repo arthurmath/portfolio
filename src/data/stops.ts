@@ -36,7 +36,7 @@ export const stops: Section[] = [
     ],
     "color": 16757575,
     "content": {
-      "text": "I started working in Quantum Computing applied to mechanical simulation at EDF.\n\nI then joined Hexamind, a French startup working on a RAG Application. \n\nFinally, I joined Niji in 2025, to work on Machine learning and Generative AI products."
+      "text": "I started working in Quantum Computing applied to mechanical simulation at EDF. \n\nI then joined Hexamind, a French startup working on a RAG Application. \n\nFinally, I joined Niji in 2025, to work on Machine learning and Generative AI products."
     },
     "modelPath": null,
     "panelPosition": [
@@ -46,7 +46,7 @@ export const stops: Section[] = [
     ],
     "panelRotation": [
       0,
-      -1.0438166489526912,
+      -1.203874296948793,
       0
     ],
     "appearanceProgress": 0.4
@@ -61,7 +61,7 @@ export const stops: Section[] = [
     ],
     "color": 7131647,
     "content": {
-      "text": "SubwayAI: Subway Surfers like game where a neural networks learns to play using Reinforcement Learning (PPO algorithm).\n\nBitcoin simulation: Blockchain simulation of bitcoin's network with user's cryptographic keys and Proof of Work.\n\nVicFit: Mobile application that helps you to track your health and fitness goals.\n\nMagnetic piano: Simulation of an active coil generating a magnetic field and inducing a movement on a ferromagnetic rope.\n\nFlappy AI: 2D game where generations of neural networks learn to fly with genetic algorithm."
+      "text": "SubwayAI: Subway Surfers like game where a neural networks learns to play using Reinforcement Learning (PPO algorithm).\n\nBitcoin simulation: Blockchain implementation with cryptographic keys and Proof of Work.\n\nMagnetic piano: Simulation of an active coil generating a magnetic field and inducing a movement on a ferromagnetic rope.\n\nVicFit: Mobile app that helps you to track your fitness goals."
     },
     "modelPath": null,
     "panelPosition": [
@@ -71,7 +71,7 @@ export const stops: Section[] = [
     ],
     "panelRotation": [
       3.141592653589793,
-      -1.1557246681737698,
+      -1.0476522971446522,
       3.141592653589793
     ],
     "appearanceProgress": 0.52
@@ -86,7 +86,7 @@ export const stops: Section[] = [
     ],
     "color": 11565567,
     "content": {
-      "text": "Languages : Python, Javascript/Typescript (React, Node.js, Three.js), SQL, Bash, C.\n\nMachine Learning : Pandas, Pytorch, Scikit-learn, TensorFlow.\n\nGen AI : RAG, Agents, Prompt & Context Engineering (Transformers, Langchain)\n\nDatabases : SQLite, PostgreSQL, SQLalchemy, Supabase\n\nDevOps : CI/CD, Docker, Ubuntu VM, Traefik, Nginx\n\nCloud : Azure, GCP, Vercel"
+      "text": "Languages : Python, Javascript/Typescript (React, Three.js), SQL, Bash, C.\n\nMachine Learning : Pandas, Pytorch, Scikit-learn, TensorFlow.\n\nGen AI : RAG, Agents, Prompt & Context Engineering, Transformers\n\nDatabases : SQLite, PostgreSQL, SQLalchemy, Supabase\n\nDevOps : CI/CD, Docker, Ubuntu VM, Traefik, Nginx\n\nCloud : Azure, GCP, Vercel"
     },
     "modelPath": null,
     "panelPosition": [
@@ -96,7 +96,7 @@ export const stops: Section[] = [
     ],
     "panelRotation": [
       -3.141592653589793,
-      -0.1779228143513938,
+      -0.06888924100758229,
       -3.141592653589793
     ],
     "appearanceProgress": 0.66
@@ -111,7 +111,7 @@ export const stops: Section[] = [
     ],
     "color": 16742340,
     "content": {
-      "text": "I'm not currently looking for a job, but feel free to contact me: \n\narthur.mathorel@gmail.com"
+      "text": "I'm not currently looking for a job, but feel free to contact me: \n\narthur.mathorel@gmail.com\n\ngithub.com/arthurmath"
     },
     "modelPath": null,
     "panelPosition": [
@@ -124,6 +124,8 @@ export const stops: Section[] = [
       0.8028370545794479,
       -3.141592653589793
     ],
-    "appearanceProgress": 0.87
+    "appearanceProgress": 0.85
   }
 ];
+
+// Flappy AI: 2D game where generations of neural networks learn to fly with genetic algorithm.

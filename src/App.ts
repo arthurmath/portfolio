@@ -99,8 +99,6 @@ export class App {
         panel.group.position.set(i * 5 - 10, 2, 0);
       }
 
-      panel.group.visible = true;
-
       this.fixedPanels.set(section.id, panel);
       this.panelTargetPositions.set(section.id, panel.group.position.clone());
       this.panelTargetRotations.set(section.id, panel.group.rotation.clone());
