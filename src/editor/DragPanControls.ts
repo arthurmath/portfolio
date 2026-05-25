@@ -12,7 +12,7 @@ export interface DragPanOptions {
   zoomSpeed?: number;
   moveSpeed?: number;
   rotateSpeed?: number;
-  /** Which mouse button triggers rotation. 0 = left (default), 2 = right. */
+  /** Which mouse button triggers rotation. 0 = left, 2 = right (default). */
   rotateButton?: 0 | 2;
 }
 
@@ -100,7 +100,7 @@ export class DragPanControls implements Updatable {
     this.zoomSpeed = options.zoomSpeed ?? 0.0015;
     this.moveSpeed = options.moveSpeed ?? 0.2;
     this.rotateSpeed = options.rotateSpeed ?? 0.005;
-    this.rotateButton = options.rotateButton ?? 0;
+    this.rotateButton = options.rotateButton ?? 2;
 
     camera.lookAt(pivot);
     camera.updateMatrixWorld();

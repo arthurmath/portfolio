@@ -100,7 +100,7 @@ graph TD
 
 ## App's editor
 
-After opening the app, you can access <http://localhost:5175/editor.html/> to open the app's editor. You will be able to modify the island hills, water, objects, camera's path, glass panels etc. Move with OrbitControls and zoom with mouse scroll (In the menus, Orbitcontrol is available with right clic). Save your changes by clicking the button "Save to files", it will update the data/terraint.ts file containing the informations to create the island.
+After opening the app, you can access <http://localhost:5175/editor.html/> to open the app's editor. You will be able to scult the island hills, water, objects, camera's path, glass panels etc. Move with right click OrbitControl and zoom with mouse scroll. Save your changes by clicking the button "Save to files", it will update the data/terraint.ts file containing the informations to create the island.
 
 ## Performance notes
 
@@ -126,6 +126,8 @@ After opening the app, you can access <http://localhost:5175/editor.html/> to op
 
 # Todo :
 
+meshy blason
+qubit
 ajouter deux objects : un sur le rond de sable, l'autre à la place de la pyramide
 Ajouter un déplacement de l'image qui suis la sourie
 add a big water bubble somewhere (see youtube tuto)

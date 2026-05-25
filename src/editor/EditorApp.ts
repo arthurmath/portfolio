@@ -158,13 +158,13 @@ export class EditorApp {
       GlassPanel.setGlassReflectivity(gp.reflectivity);
     }
 
-    // Start in view mode (left-click rotates). Tool modes switch to right-click.
+    // Start in view mode. Right-click rotates everywhere.
     this.controls = new DragPanControls(this.camera, this.canvas, {
       pivot: new THREE.Vector3(ISLAND_CENTER[0], ISLAND_CENTER[1], ISLAND_CENTER[2]),
       panLimit: Infinity,
       minDistance: 0.01,
       maxDistance: Infinity,
-      rotateButton: 0,
+      rotateButton: 2,
     });
 
     this.brush = new TerrainBrush(this.camera, this.canvas, this.island, this.scene);
@@ -225,9 +225,6 @@ export class EditorApp {
     });
 
     this._mode = mode;
-
-    // In View mode restore left-click rotation; in tool modes free left-click for the tool.
-    this.controls.rotateButton = mode === 'view' ? 0 : 2;
 
     switch (mode) {
       case 'sculpt': this.brush.setActive(true); break;
