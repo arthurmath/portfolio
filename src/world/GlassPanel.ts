@@ -6,7 +6,6 @@ const PANEL_W = 2.4;   // world units wide
 const PANEL_H = 1.8;   // world units tall
 const PANEL_DEPTH = 0.04;  // glass thickness
 const PANEL_RADIUS = 0.12;  // corner radius
-export const PANEL_DISTANCE = 4.0;   // units in front of the camera
 
 const CANVAS_W = 800;
 const CANVAS_H = 600;

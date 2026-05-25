@@ -48,8 +48,10 @@ graph TD
         Icosahedron[Icosahedron.ts]
         Rain[Rain.ts]
         GlassPanel[GlassPanel.ts]
-        WaterVert[shaders/water.vert]
-        WaterFrag[shaders/water.frag]
+        subgraph Shaders
+            WaterVert[water.vert]
+            WaterFrag[water.frag]
+        end
     end
 
     subgraph Utils
@@ -80,7 +82,6 @@ graph TD
 
     Island --> SimplexNoise
     WorldObjects --> AssetLoader
-    WorldObjects --> Terrain
     Water --> WaterVert
     Water --> WaterFrag
 

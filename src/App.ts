@@ -25,6 +25,7 @@ export class App {
   private readonly canvas: HTMLCanvasElement;
   private readonly renderer: THREE.WebGLRenderer;
   private readonly camera: THREE.PerspectiveCamera;
+  private readonly lights: THREE.Object3D[];
   private readonly assets = new AssetLoader();
   private readonly scene = new THREE.Scene();
   private readonly loop = new Loop();
@@ -32,16 +33,16 @@ export class App {
   private readonly water: Water;
   private readonly rainOverlay: RainOverlay;
 
+  private readonly glassPanel: GlassPanel;
+  private readonly fixedPanels: Map<string, GlassPanel> = new Map();
+  private readonly panelTargetPositions: Map<string, THREE.Vector3> = new Map();
+  private readonly panelTargetRotations: Map<string, THREE.Euler> = new Map();
+
   private scrollProgress = 0;
   private targetScrollProgress = 0;
   private pathPositionsCurve: THREE.CatmullRomCurve3 | null = null;
   private pathLookAtsCurve: THREE.CatmullRomCurve3 | null = null;
   private pathUpsCurve: THREE.CatmullRomCurve3 | null = null;
-
-  private readonly glassPanel: GlassPanel;
-  private readonly fixedPanels: Map<string, GlassPanel> = new Map();
-  private readonly panelTargetPositions: Map<string, THREE.Vector3> = new Map();
-  private readonly panelTargetRotations: Map<string, THREE.Euler> = new Map();
 
   private flying = false;
   private wasUnderwater = true;
@@ -52,14 +53,14 @@ export class App {
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
     this.camera = createCamera();
+    this.lights = createLights();
     this.renderer = createRenderer(canvas);
 
     const skyColor = terrainData.skyColor ?? '#cce0ed';
     const fogDensity = terrainData.fogDensity ?? 0.006;
-
     this.scene.fog = new THREE.FogExp2(skyColor, fogDensity);
 
-    for (const light of createLights()) this.scene.add(light);
+    for (const light of this.lights) this.scene.add(light);
 
     const savedDeltas = Object.keys(terrainData.sculptDeltas).length > 0 ? terrainData.sculptDeltas : undefined;
     const island = new Island(terrainData.seed, savedDeltas);
@@ -67,52 +68,6 @@ export class App {
 
     const sky = new Sky(this.camera, this.scene, this.renderer, skyColor);
     this.scene.add(sky.mesh);
-    this.glassPanel = new GlassPanel(this.scene);
-    this.glassPanel.setEnvironmentMap(sky.environmentMap);
-
-    if (terrainData.glassPanel) {
-      const gp = terrainData.glassPanel;
-      GlassPanel.setGlassColor(gp.color);
-      GlassPanel.setGlassOpacity(gp.opacity);
-      GlassPanel.setGlassRoughness(gp.roughness);
-      GlassPanel.setGlassMetalness(gp.metalness);
-      GlassPanel.setGlassReflectivity(gp.reflectivity);
-    }
-
-    // Create panels for all stops
-    for (let i = 0; i < stops.length; i++) {
-      const section = stops[i];
-      const panel = new GlassPanel(this.scene);
-      panel.setEnvironmentMap(sky.environmentMap);
-      panel.updateContent(section);
-
-      if (section.panelPosition) {
-        panel.group.position.set(...section.panelPosition);
-        if (section.panelRotation) {
-          panel.group.rotation.set(...section.panelRotation);
-        }
-      } else if (i === 0) {
-        // Default for first stop if no position set yet
-        panel.group.position.set(-18, 2, -5);
-      } else {
-        // Default position for other panels if not set, so they don't overlap too much
-        panel.group.position.set(i * 5 - 10, 2, 0);
-      }
-
-      this.fixedPanels.set(section.id, panel);
-      this.panelTargetPositions.set(section.id, panel.group.position.clone());
-      this.panelTargetRotations.set(section.id, panel.group.rotation.clone());
-
-      // Initial state: below ground, invisible, small, and rotated (except for the first panel)
-      if (i > 0) {
-        panel.group.position.y -= 3;
-        panel.group.visible = false;
-        panel.group.scale.setScalar(0.01);
-        panel.group.rotation.y += Math.PI * 2;
-      } else {
-        panel.group.visible = true;
-      }
-    }
 
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
@@ -150,6 +105,47 @@ export class App {
     this.water.mesh.layers.set(1);
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);
+
+    this.glassPanel = new GlassPanel(this.scene);
+    this.glassPanel.setEnvironmentMap(sky.environmentMap);
+
+    if (terrainData.glassPanel) {
+      const gp = terrainData.glassPanel;
+      GlassPanel.setGlassColor(gp.color);
+      GlassPanel.setGlassOpacity(gp.opacity);
+      GlassPanel.setGlassRoughness(gp.roughness);
+      GlassPanel.setGlassMetalness(gp.metalness);
+      GlassPanel.setGlassReflectivity(gp.reflectivity);
+    }
+
+    // Create panels for all stops
+    for (let i = 0; i < stops.length; i++) {
+      const section = stops[i];
+      const panel = new GlassPanel(this.scene);
+      panel.setEnvironmentMap(sky.environmentMap);
+      panel.updateContent(section);
+
+      if (section.panelPosition) {
+        panel.group.position.set(...section.panelPosition);
+      }
+      if (section.panelRotation) {
+        panel.group.rotation.set(...section.panelRotation);
+      }
+
+      this.fixedPanels.set(section.id, panel);
+      this.panelTargetPositions.set(section.id, panel.group.position.clone());
+      this.panelTargetRotations.set(section.id, panel.group.rotation.clone());
+
+      // Initial state: below ground, invisible, small, and rotated (except the 1st panel)
+      if (i > 0) {
+        panel.group.position.y -= 3;
+        panel.group.visible = false;
+        panel.group.scale.setScalar(0.01);
+        panel.group.rotation.y += Math.PI * 2;
+      } else {
+        panel.group.visible = true;
+      }
+    }
 
     this.rainOverlay = new RainOverlay();
 
@@ -218,7 +214,7 @@ export class App {
             const t = THREE.MathUtils.smoothstep(this.scrollProgress, appearanceProgress, appearanceProgress + animWindow);
 
             panel.group.position.y = targetPos.y - 5 * (1 - t);
-            panel.group.scale.setScalar(THREE.MathUtils.lerp(0.001, 1, t));
+            panel.group.scale.setScalar(THREE.MathUtils.lerp(0.1, 1, t));
             panel.group.rotation.y = targetRot.y + (1 - t) * Math.PI * 2;
             panel.group.visible = t > 0;
           }

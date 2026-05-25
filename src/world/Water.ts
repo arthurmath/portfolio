@@ -65,7 +65,6 @@ export class Water implements Updatable {
         uHorizonColor: { value: new THREE.Color(options.horizonColor ?? '#cce0ed') },
       },
       transparent: true,
-      // depthWrite: false,
       depthTest: true,
       side: THREE.DoubleSide,
     });
