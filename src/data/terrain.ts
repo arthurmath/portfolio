@@ -9760,11 +9760,11 @@ export const terrainData: TerrainData = {
     "id": "obj_8",
     "modelPath": "/models/Pine.glb",
     "position": [
-      -1.0563819067388394,
-      0.5383988898390024,
-      -10.813452843347703
+      -1.0159735038288034,
+      0.586969893159818,
+      -11.096415073885833
     ],
-    "rotationY": 0,
+    "rotationY": 4.7,
     "scale": 0.35,
     "heightOffset": 0
   },
@@ -9808,12 +9808,12 @@ export const terrainData: TerrainData = {
     "id": "obj_4",
     "modelPath": "/models/Pine.glb",
     "position": [
-      1.7094208621354987,
-      0.5828052324390534,
-      -9.69440587290912
+      1.6034708077487263,
+      0.5537669077690675,
+      -10.466627289393664
     ],
-    "rotationY": 0,
-    "scale": 0.35,
+    "rotationY": 4.9,
+    "scale": 0.4,
     "heightOffset": 0
   },
   {
@@ -10224,9 +10224,9 @@ export const terrainData: TerrainData = {
       -4.77723264161447
     ],
     "lookAt": [
-      -15.943613326297923,
+      -16.195755443182932,
       2,
-      -6.8739529939341875
+      -5.931546925058454
     ],
     "roll": 0
   },

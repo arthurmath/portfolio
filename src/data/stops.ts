@@ -11,7 +11,7 @@ export const stops: Section[] = [
     ],
     "color": 16739179,
     "content": {
-      "text": "I'm Arthur, a French engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it took me way further than I expected. Take a look at my portfolio! \n\nScroll up to continue ↑"
+      "text": "I'm Arthur, a French engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it took me way further than I expected. Take a look at my portfolio! \n\nScroll down to continue ↓"
     },
     "modelPath": null,
     "panelPosition": [
@@ -86,7 +86,7 @@ export const stops: Section[] = [
     ],
     "color": 11565567,
     "content": {
-      "text": "Languages : Python, Javascript/Typescript (React, Three.js), SQL, Bash, C.\n\nMachine Learning : Pandas, Pytorch, Scikit-learn, TensorFlow.\n\nGen AI : RAG, Agents, Prompt & Context Engineering, Transformers\n\nDatabases : SQLite, PostgreSQL, SQLalchemy, Supabase\n\nDevOps : CI/CD, Docker, Ubuntu VM, Traefik, Nginx\n\nCloud : Azure, GCP, Vercel"
+      "text": "Languages: Python, Javascript/Typescript (React, Three.js), SQL, Bash, C\n\nMachine Learning: Pandas, Pytorch, Scikit-learn, TensorFlow\n\nGen AI: RAG, Agents, Prompt & Context Engineering, Transformers\n\nDatabases: SQLite, PostgreSQL, SQLalchemy, Supabase\n\nDevOps: CI/CD, Docker, Ubuntu VM, Traefik, Nginx\n\nCloud: Azure, GCP, Vercel"
     },
     "modelPath": null,
     "panelPosition": [
@@ -111,7 +111,7 @@ export const stops: Section[] = [
     ],
     "color": 16742340,
     "content": {
-      "text": "I'm not currently looking for a job, but feel free to contact me: \n\narthur.mathorel@gmail.com\n\ngithub.com/arthurmath"
+      "text": "I'm not currently looking for a job, but feel free to contact me: \n\narthur.mathorel@gmail.com\n\ngithub.com/arthurmath\n\n\n\n\n\n\n\n\n\nI also happen to love group theory"
     },
     "modelPath": null,
     "panelPosition": [

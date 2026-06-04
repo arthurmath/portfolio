@@ -47,3 +47,8 @@ export class QuaternionCurve {
         return optionalTarget;
     }
 }
+
+// 1. Computes the exact camera quaternion orientation (dummyCam.quaternion) at each waypoint using its position, lookAt, and roll.
+// 2. Pre-aligns the quaternions to ensure they follow the shortest angular path (by flipping quaternions if their dot product with the previous one is negative).
+// 3. Smoothly interpolates the four quaternion components using Catmull-Rom cubic splines.
+// 4. Normalizes the resulting quaternion, guaranteeing a $C^1$ continuous orientation curve.

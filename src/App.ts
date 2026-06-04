@@ -260,7 +260,7 @@ export class App {
   private readonly handleWheel = (e: WheelEvent): void => {
     e.preventDefault();
     if (this.flying) return;
-    this.targetScrollProgress -= e.deltaY * 0.00004; // reduced scroll sensitivity
+    this.targetScrollProgress += e.deltaY * 0.00004; // reduced scroll sensitivity
     this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
   };
 

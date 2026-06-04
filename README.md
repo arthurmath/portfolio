@@ -127,12 +127,11 @@ Developed on Cursor
 
 # Todo :
 
+love group theory?
 ajouter un objet sur le rond de sable
-Ajouter un déplacement de l'image qui suis la sourie
 textures on the moutains
 make the app faster/lighter
 publier sur x et tagger threejs
-
 
 
 
