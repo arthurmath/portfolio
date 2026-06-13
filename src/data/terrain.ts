@@ -9556,13 +9556,13 @@ export const terrainData: TerrainData = {
     "id": "obj_24",
     "modelPath": "/models/Osselait.glb",
     "position": [
-      2.3359698681096424,
-      1.53439972913071,
-      7.933128965822744
+      1.6107785434489017,
+      1.4222564090509922,
+      9.356234933295822
     ],
     "rotationY": 1.4,
-    "scale": 1.9,
-    "heightOffset": 1
+    "scale": 1.5,
+    "heightOffset": 0.7
   },
   {
     "id": "obj_1",
@@ -9916,9 +9916,9 @@ export const terrainData: TerrainData = {
     "id": "obj_13",
     "modelPath": "/models/Tree.glb",
     "position": [
-      6.80403087703656,
-      0.5458104837460942,
-      3.4775149949928874
+      7.241169889915953,
+      0.6013820619670014,
+      3.0151362455340927
     ],
     "rotationY": 0,
     "scale": 0.45,
@@ -10139,9 +10139,9 @@ export const terrainData: TerrainData = {
 },
   qubit: {
   "position": [
-    0.6665573139202632,
-    1.6832890677583114,
-    -8.62543777760327
+    1.3596479978200469,
+    1.775376814270337,
+    -8.487784311863685
   ],
   "rotationY": 0,
   "scale": 0.25,

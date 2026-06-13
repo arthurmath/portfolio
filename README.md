@@ -127,7 +127,6 @@ Developed on Cursor
 
 # Todo :
 
-love group theory?
 ajouter un objet sur le rond de sable
 textures on the moutains
 make the app faster/lighter

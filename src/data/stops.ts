@@ -11,7 +11,7 @@ export const stops: Section[] = [
     ],
     "color": 16739179,
     "content": {
-      "text": "I'm Arthur, a French engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it took me way further than I expected. Take a look at my portfolio! \n\nScroll down to continue ↓"
+      "text": "I'm Arthur, a French engineer. \n\nI started my Computer Science journey at Paris-Saclay University, it took me way further than I expected. Take a look at my portfolio! \n\nScroll to continue ↑"
     },
     "modelPath": null,
     "panelPosition": [
@@ -42,11 +42,11 @@ export const stops: Section[] = [
     "panelPosition": [
       -2.5655188707954126,
       1.5855520689457598,
-      -10.345043344905285
+      -10.147874911362289
     ],
     "panelRotation": [
       0,
-      -1.203874296948793,
+      -1.3680558379880252,
       0
     ],
     "appearanceProgress": 0.4
@@ -61,17 +61,17 @@ export const stops: Section[] = [
     ],
     "color": 7131647,
     "content": {
-      "text": "SubwayAI: Subway Surfers like game where a neural networks learns to play using Reinforcement Learning (PPO algorithm).\n\nBitcoin simulation: Blockchain implementation with cryptographic keys and Proof of Work.\n\nMagnetic piano: Simulation of an active coil generating a magnetic field and inducing a movement on a ferromagnetic rope.\n\nVicFit: Mobile app that helps you to track your fitness goals."
+      "text": "SubwayAI: Subway Surfers game where a neural network learns to play using Reinforcement Learning (PPO algorithm).\n\nBitcoin simulation: Blockchain implementation with cryptographic keys and Proof of Work.\n\nMagnetic piano: Simulation of an active coil generating a magnetic field and inducing a movement on a ferromagnetic rope.\n\nVicFit: Mobile app that helps you to track your fitness goals."
     },
     "modelPath": null,
     "panelPosition": [
       5.610728688629218,
       2,
-      -4.638579261340966
+      -4.470398857019117
     ],
     "panelRotation": [
       3.141592653589793,
-      -1.0476522971446522,
+      -0.9837315327031929,
       3.141592653589793
     ],
     "appearanceProgress": 0.52
@@ -90,9 +90,9 @@ export const stops: Section[] = [
     },
     "modelPath": null,
     "panelPosition": [
-      5,
+      4.794863479997542,
       2,
-      4.745192840060627
+      4.442165509385122
     ],
     "panelRotation": [
       -3.141592653589793,
@@ -115,9 +115,9 @@ export const stops: Section[] = [
     },
     "modelPath": null,
     "panelPosition": [
-      -3.1219055796613366,
+      -2.814919819793482,
       1.7966401822012599,
-      10.964241620841351
+      10.536690663166382
     ],
     "panelRotation": [
       -3.141592653589793,
