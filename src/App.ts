@@ -46,6 +46,8 @@ export class App {
   private pathQuaternionsCurve: QuaternionCurve | null = null;
 
   private flying = false;
+  private scrollAnimating = false;
+  private readonly scrollSpeed = 0.08;
   private wasUnderwater = true;
   private dropletTimer = 0;
   private lastTouchY = 0;
@@ -168,7 +170,7 @@ export class App {
       this.camera.position.copy(pos);
       this.camera.quaternion.copy(quat);
     }
-    this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
+    window.addEventListener('keydown', this.handleKeyDown);
     this.canvas.addEventListener('touchstart', this.handleTouchStart, { passive: true });
     this.canvas.addEventListener('touchmove', this.handleTouchMove, { passive: false });
 
@@ -182,6 +184,14 @@ export class App {
     this.loop.add({
       update: (dt: number) => {
         if (!this.flying && this.pathPositionsCurve && this.pathQuaternionsCurve) {
+          if (this.scrollAnimating) {
+            this.targetScrollProgress += this.scrollSpeed * dt;
+            if (this.targetScrollProgress >= 1) {
+              this.targetScrollProgress = 1;
+              this.scrollAnimating = false;
+            }
+          }
+
           this.scrollProgress = THREE.MathUtils.damp(this.scrollProgress, this.targetScrollProgress, 2, dt);
           const pos = this.pathPositionsCurve.getPoint(this.scrollProgress);
           const quat = this.pathQuaternionsCurve.getPoint(this.scrollProgress);
@@ -250,18 +260,25 @@ export class App {
     this.loop.stop();
     this.glassPanel.dispose();
     this.detachResize();
-    this.canvas.removeEventListener('wheel', this.handleWheel);
+    window.removeEventListener('keydown', this.handleKeyDown);
     this.canvas.removeEventListener('touchstart', this.handleTouchStart);
     this.canvas.removeEventListener('touchmove', this.handleTouchMove);
     this.rainOverlay.dispose();
     this.renderer.dispose();
   }
 
-  private readonly handleWheel = (e: WheelEvent): void => {
+  private readonly handleKeyDown = (e: KeyboardEvent): void => {
+    if (e.code !== 'Space' || this.flying || e.repeat) return;
     e.preventDefault();
-    if (this.flying) return;
-    this.targetScrollProgress += e.deltaY * 0.00004; // reduced scroll sensitivity
-    this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
+
+    if (this.targetScrollProgress >= 1) {
+      this.targetScrollProgress = 0;
+      this.scrollProgress = 0;
+      this.scrollAnimating = false;
+      return;
+    }
+
+    this.scrollAnimating = true;
   };
 
   private readonly handleTouchStart = (e: TouchEvent): void => {
