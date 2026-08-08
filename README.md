@@ -1,6 +1,6 @@
-# Island Portfolio — Three.js + Vite + TypeScript
+# Island Portfolio
 
-A vanilla Three.js portfolio scene: a stylized low-poly island floating in
+A 3D TypeScript + Three.js portfolio scene: a stylized low-poly island floating in
 bright blue water with animated grass, drag-to-pan + scroll-to-zoom camera
 (orientation locked), and 6 clickable stops that fly the camera in (GSAP)
 before opening an HTML popup with text/image.
