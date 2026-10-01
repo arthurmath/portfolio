@@ -96,7 +96,6 @@ graph TD
     class AssetLoader,SimplexNoise utils;
     class Stops,Terrain data;
 
-    linkStyle default stroke-width:2px,stroke:#333;
 ```
 
 ## App's editor

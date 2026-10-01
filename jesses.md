@@ -1,7 +1,4 @@
-
-
-
-That’s where three.js came into the picture. It’s a powerful JavaScript library and API used to create and display animated 3D computer graphics in a web browser. Perfect for what I had in mind.
+Three.js is a powerful JavaScript library and API used to create and display animated 3D computer graphics in a web browser. Perfect for what I had in mind.
 
 After spending a few months learning three.js as well as following a few beginner blender tutorials to help me build out my vision in 3D
 
@@ -9,7 +6,7 @@ For those wondering, this website was designed entirely in **vanilla three.js**.
 
 
 
-## 3. The Look
+## The Look
 
 What immediately captures visitors’ attention upon seeing the site is its distinct aesthetic. The design features a lively and colourful night scene, brimming with stylistic elements. Soft shadows add depth and realism, while subtle reflections enhance the overall visual appeal, completing the vibrant cyberpunk ambiance. Let’s break down how I achieved this in three.js.
 
@@ -59,7 +56,7 @@ This example transforms the vertices of a 3D model into points in three.js. My p
 
 
 
-## 4. The Functionality
+## The Functionality
 I’ve received numerous questions over the past year and a half about the functionality of the website. Looking back, I would tackle these functionalities differently today, considering the less scalable aspects of my original approach. However, the way I initially set up the site was quite straightforward. Let’s delve into that.
 
 ### Camera
