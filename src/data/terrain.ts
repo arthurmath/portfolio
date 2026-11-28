@@ -10308,7 +10308,7 @@ export const terrainData: TerrainData = {
     "roll": 0
   }
 ],
-  skyColor: "#0a46c8",
+  skyColor: "#0042cb",
   fogDensity: 0,
   panLimit: Infinity,
   glassPanel: {

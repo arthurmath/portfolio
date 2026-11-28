@@ -15,6 +15,7 @@ export class Sky implements Updatable {
   private readonly cubeCamera: THREE.CubeCamera;
   private frameIndex = 0;
   private readonly zenithColor: string;
+  private readonly capMaterial: THREE.MeshBasicMaterial;
 
   constructor(
     private camera: THREE.Camera,
@@ -41,6 +42,22 @@ export class Sky implements Updatable {
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.name = 'SkyCylinder';
     this.mesh.rotation.y = cylinderRotation;
+
+    // Cap closing the top of the cylinder. scene.background is not tone-mapped,
+    // so seen through the open top it never matched the (tone-mapped) image.
+    // A basic-material disc goes through the same pipeline as the cylinder.
+    this.capMaterial = new THREE.MeshBasicMaterial({
+      color: initialColor,
+      side: THREE.DoubleSide,
+      fog: false,
+    });
+    const cap = new THREE.Mesh(
+      new THREE.CircleGeometry(400, 64).rotateX(Math.PI / 2),
+      this.capMaterial,
+    );
+    cap.name = 'SkyCap';
+    cap.position.y = 300;
+    this.mesh.add(cap);
 
     // 3. A live cube render target used by the water shader for reflections.
     //    The cube camera is repositioned every frame to the mirror image of the
@@ -99,6 +116,7 @@ export class Sky implements Updatable {
 
   setBackgroundColor(color: string): void {
     this.scene.background = new THREE.Color(color);
+    this.capMaterial.color.set(color);
   }
 
   get cylinderRotation(): number {
