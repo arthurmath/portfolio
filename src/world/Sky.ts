@@ -14,6 +14,7 @@ export class Sky implements Updatable {
   private readonly cubeRenderTarget: THREE.WebGLCubeRenderTarget;
   private readonly cubeCamera: THREE.CubeCamera;
   private frameIndex = 0;
+  private readonly zenithColor: string;
 
   constructor(
     private camera: THREE.Camera,
@@ -22,9 +23,11 @@ export class Sky implements Updatable {
     initialColor: string = '#ffffff',
     cylinderRotation: number = 180,
   ) {
+    this.zenithColor = initialColor;
+
     // 1. Load the texture for the cylinder mesh
     const textureLoader = new THREE.TextureLoader();
-    this.texture = textureLoader.load('/images/sky_square.png');
+    this.texture = textureLoader.load('/images/sky_square.png', () => this.buildStaticEnvironment());
     this.texture.colorSpace = THREE.SRGBColorSpace;
 
     // 2. Create the cylinder mesh
@@ -61,7 +64,37 @@ export class Sky implements Updatable {
     this.environmentMap = this.cubeRenderTarget.texture;
 
     this.setBackgroundColor(initialColor);
-    scene.environment = this.environmentMap;
+  }
+
+  /**
+   * Image-based lighting for PBR materials (trees, Jake, terrain…).
+   * Captured once from the sky alone and prefiltered with PMREM, so objects get
+   * a soft blue sky light from above and a dark sea bounce from below.
+   * (Using the live reflection cube here forced a PMREM rebuild every update.)
+   */
+  private buildStaticEnvironment(): void {
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(this.zenithColor);
+
+    const sky = new THREE.Mesh(this.mesh.geometry, this.mesh.material);
+    sky.rotation.y = this.mesh.rotation.y;
+    envScene.add(sky);
+
+    const sea = new THREE.Mesh(
+      new THREE.CircleGeometry(1000, 32).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0x1b5568 }),
+    );
+    sea.position.y = -5;
+    envScene.add(sea);
+
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const target = pmrem.fromScene(envScene, 0.04, 0.5, 1200);
+    pmrem.dispose();
+    sea.geometry.dispose();
+    (sea.material as THREE.Material).dispose();
+
+    this.scene.environment = target.texture;
+    this.scene.environmentIntensity = 0.6;
   }
 
   setBackgroundColor(color: string): void {
@@ -90,7 +123,11 @@ export class Sky implements Updatable {
         -this.camera.position.y,
         this.camera.position.z,
       );
+      // The 6 cube faces would otherwise each re-render the sun's shadow map.
+      const shadowAutoUpdate = this.renderer.shadowMap.autoUpdate;
+      this.renderer.shadowMap.autoUpdate = false;
       this.cubeCamera.update(this.renderer, this.scene);
+      this.renderer.shadowMap.autoUpdate = shadowAutoUpdate;
     }
   }
 }

@@ -10115,6 +10115,18 @@ export const terrainData: TerrainData = {
     "rotationY": 0,
     "scale": 0.35,
     "heightOffset": 0
+  },
+  {
+    "id": "obj_25",
+    "modelPath": "/models/seagull.glb",
+    "position": [
+      -17.7,
+      0.55,
+      -6
+    ],
+    "rotationY": 4.51,
+    "scale": 0.28,
+    "heightOffset": 0
   }
 ],
   jake: {
@@ -10148,7 +10160,7 @@ export const terrainData: TerrainData = {
   "heightOffset": 0.95
 },
   water: {
-  "resolution": 650,
+  "resolution": 256,
   "opacity": 1,
   "wavesAmplitude": 0.086,
   "wavesFrequency": 0.35,
@@ -10156,13 +10168,13 @@ export const terrainData: TerrainData = {
   "wavesLacunarity": 1,
   "wavesIterations": 2,
   "wavesSpeed": 0.21,
-  "troughColor": "#fafafa",
-  "surfaceColor": "#c7d8ff",
-  "peakColor": "#bbd8e0",
-  "peakThreshold": 0.11,
-  "troughThreshold": 0.1,
-  "fresnelScale": 0.86,
-  "fresnelPower": 0.4
+  "troughColor": "#0b4e72",
+  "surfaceColor": "#2bb0ad",
+  "peakColor": "#f2f7f5",
+  "peakThreshold": 0.07,
+  "troughThreshold": -0.03,
+  "fresnelScale": 1,
+  "fresnelPower": 5
 },
   cameraPath: [
   {
@@ -10296,11 +10308,11 @@ export const terrainData: TerrainData = {
     "roll": 0
   }
 ],
-  skyColor: "#0042ff",
+  skyColor: "#0a46c8",
   fogDensity: 0,
   panLimit: Infinity,
   glassPanel: {
-  "color": "#69afdd",
+  "color": "#4a7a9b",
   "opacity": 0.65,
   "roughness": 1,
   "metalness": 1,

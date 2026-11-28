@@ -12,6 +12,7 @@ const AVAILABLE_MODELS = [
   { label: 'Palm Tree', path: '/models/Palm_Tree.glb' },
   { label: 'Maya', path: '/models/maya.glb' },
   { label: 'Osselait', path: '/models/Osselait.glb' },
+  { label: 'Bird', path: '/models/seagull.glb' },
 ];
 
 /**

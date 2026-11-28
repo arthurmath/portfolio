@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Updatable } from '../types';
+import { SUN_COLOR, SUN_DIRECTION } from './Lights';
 import waterVertexShader from './shaders/water.vert?raw';
 import waterFragmentShader from './shaders/water.frag?raw';
 
@@ -62,7 +63,16 @@ export class Water implements Updatable {
         uFresnelScale: { value: options.fresnelScale ?? 0.8 },
         uFresnelPower: { value: options.fresnelPower ?? 0.5 },
         uRadius: { value: WATER_SIZE / 2 },
-        uHorizonColor: { value: new THREE.Color(options.horizonColor ?? '#cce0ed') },
+        uHorizonColor: { value: new THREE.Color(options.horizonColor ?? '#cfe6f2') },
+        uSunDirection: { value: SUN_DIRECTION.clone() },
+        uSunColor: { value: SUN_COLOR.clone() },
+        uShoreMap: { value: null },
+        uShoreMapExtent: { value: 1 },
+        uHasShoreMap: { value: 0 },
+        uShallowDistance: { value: 9 },
+        uUnderwaterColor: { value: new THREE.Color('#0e5a6e') },
+        uUnderwaterFogDensity: { value: 0.035 },
+        uRippleMap: { value: Water.createRippleTexture() },
       },
       transparent: true,
       depthTest: true,
@@ -78,6 +88,91 @@ export class Water implements Updatable {
     // Render before all other transparent objects (leaves, gems…) so they
     // always composite on top regardless of camera-distance sort order.
     this.mesh.renderOrder = -1;
+  }
+
+  /**
+   * 256² tileable texture built once on the CPU from sums of periodic sine
+   * waves (integer wave vectors → seamless tiling):
+   *   RG = normalized slope (d/du, d/dv) of a small-ripple height field
+   *   B  = coarse foam noise, A = fine foam noise (0..1)
+   */
+  private static createRippleTexture(size = 256): THREE.DataTexture {
+    let seed = 1337;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+    type Wave = { kx: number; ky: number; phase: number; amp: number };
+    const makeWaves = (count: number, kMin: number, kMax: number): Wave[] => {
+      const waves: Wave[] = [];
+      while (waves.length < count) {
+        const kx = Math.round((rand() * 2 - 1) * kMax);
+        const ky = Math.round((rand() * 2 - 1) * kMax);
+        const k = Math.hypot(kx, ky);
+        if (k < kMin || k > kMax) continue;
+        waves.push({ kx, ky, phase: rand() * Math.PI * 2, amp: 1 / k });
+      }
+      return waves;
+    };
+    const ripples = makeWaves(24, 3, 16);
+    const coarse = makeWaves(12, 2, 6);
+    const fine = makeWaves(12, 6, 14);
+
+    const n = size * size;
+    const sx = new Float32Array(n), sy = new Float32Array(n);
+    const nb = new Float32Array(n), na = new Float32Array(n);
+    let maxSlope = 0;
+    const range = (arr: Float32Array) => {
+      let lo = Infinity, hi = -Infinity;
+      for (const v of arr) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+      return [lo, hi - lo || 1];
+    };
+
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const i = y * size + x;
+        const u = (x / size) * Math.PI * 2;
+        const v = (y / size) * Math.PI * 2;
+        let dx = 0, dy = 0, b = 0, a = 0;
+        for (const w of ripples) {
+          const c = Math.cos(w.kx * u + w.ky * v + w.phase) * w.amp;
+          dx += c * w.kx;
+          dy += c * w.ky;
+        }
+        for (const w of coarse) b += Math.sin(w.kx * u + w.ky * v + w.phase) * w.amp;
+        for (const w of fine) a += Math.sin(w.kx * u + w.ky * v + w.phase) * w.amp;
+        sx[i] = dx; sy[i] = dy; nb[i] = b; na[i] = a;
+        maxSlope = Math.max(maxSlope, Math.abs(dx), Math.abs(dy));
+      }
+    }
+
+    const [bLo, bRange] = range(nb);
+    const [aLo, aRange] = range(na);
+    const data = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      data[i * 4] = Math.round((sx[i] / maxSlope * 0.5 + 0.5) * 255);
+      data[i * 4 + 1] = Math.round((sy[i] / maxSlope * 0.5 + 0.5) * 255);
+      data[i * 4 + 2] = Math.round(((nb[i] - bLo) / bRange) * 255);
+      data[i * 4 + 3] = Math.round(((na[i] - aLo) / aRange) * 255);
+    }
+
+    const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = 4;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  /**
+   * Shoreline signed-distance field (see Island.createShoreDistanceTexture),
+   * centred on the origin and covering `extent` × `extent` world units.
+   */
+  setShoreMap(texture: THREE.Texture | null, extent: number): void {
+    this.mat.uniforms.uShoreMap.value = texture;
+    this.mat.uniforms.uShoreMapExtent.value = extent;
+    this.mat.uniforms.uHasShoreMap.value = texture ? 1 : 0;
   }
 
   setEnvironmentMap(map: THREE.CubeTexture | null): void {

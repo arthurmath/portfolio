@@ -127,6 +127,7 @@ export class EditorApp {
 
     this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(this.sky.environmentMap);
+    this.water.setShoreMap(this.island.createShoreDistanceTexture(56), 56);
     this.water.mesh.layers.set(1);
     this.camera.layers.enable(1);
     this.scene.add(this.water.mesh);

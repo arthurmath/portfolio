@@ -79,13 +79,12 @@ void main() {
   float elevation = getElevation(modelPosition.x, modelPosition.z);
   modelPosition.y += elevation;
 
-  // Calculate normal using partial derivatives
-  float eps = 0.001;
-  vec3 tangent = normalize(vec3(eps, getElevation(modelPosition.x - eps, modelPosition.z) - elevation, 0.0));
-  vec3 bitangent = normalize(vec3(0.0, getElevation(modelPosition.x, modelPosition.z - eps) - elevation, eps));
-  vec3 objectNormal = normalize(cross(tangent, bitangent));
+  // Upward-facing normal from forward finite differences of the height field.
+  float eps = 0.01;
+  float dhdx = (getElevation(modelPosition.x + eps, modelPosition.z) - elevation) / eps;
+  float dhdz = (getElevation(modelPosition.x, modelPosition.z + eps) - elevation) / eps;
 
-  vNormal = objectNormal;
+  vNormal = normalize(vec3(-dhdx, 1.0, -dhdz));
   vWorldPosition = modelPosition.xyz;
 
   gl_Position = projectionMatrix * viewMatrix * modelPosition;

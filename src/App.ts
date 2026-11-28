@@ -17,6 +17,20 @@ import { RainOverlay } from './world/Rain';
 import { GlassPanel } from './world/GlassPanel';
 
 import { stops } from './data/stops';
+
+// Aerial perspective above the sea, murky blue-green below it.
+const HAZE_COLOR = new THREE.Color('#c3deec');
+const HAZE_DENSITY = 0.008;
+const UNDERWATER_COLOR = new THREE.Color('#0e5a6e');
+const UNDERWATER_DENSITY = 0.045;
+const SHORE_MAP_EXTENT = 56;
+
+// Click-and-drag "look around": small rotation offset on top of the camera path.
+const LOOK_SENSITIVITY = 0.0007; // radians per pixel dragged
+const LOOK_MAX_YAW = 0.12;
+const LOOK_MAX_PITCH = 0.06;
+const LOOK_DAMPING = 6;
+const WORLD_UP = new THREE.Vector3(0, 1, 0);
 import { terrainData } from './data/terrain';
 
 import { AssetLoader } from './utils/AssetLoader';
@@ -33,6 +47,9 @@ export class App {
   private readonly loop = new Loop();
 
   private readonly water: Water;
+  private readonly fog: THREE.FogExp2;
+  private readonly hazeDensity: number;
+  private skyBackground = new THREE.Color();
   private readonly rainOverlay: RainOverlay;
 
   private readonly glassPanel: GlassPanel;
@@ -49,6 +66,14 @@ export class App {
   private wasUnderwater = true;
   private dropletTimer = 0;
   private lastTouchY = 0;
+
+  private dragPointerId: number | null = null;
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private lookYaw = 0;
+  private lookPitch = 0;
+  private targetLookYaw = 0;
+  private targetLookPitch = 0;
   private detachResize: () => void = () => { };
 
   constructor(canvas: HTMLCanvasElement) {
@@ -58,8 +83,9 @@ export class App {
     this.renderer = createRenderer(canvas);
 
     const skyColor = terrainData.skyColor ?? '#cce0ed';
-    const fogDensity = terrainData.fogDensity ?? 0.006;
-    this.scene.fog = new THREE.FogExp2(skyColor, fogDensity);
+    this.hazeDensity = terrainData.fogDensity || HAZE_DENSITY;
+    this.fog = new THREE.FogExp2(HAZE_COLOR.getHex(), this.hazeDensity);
+    this.scene.fog = this.fog;
 
     for (const light of this.lights) this.scene.add(light);
 
@@ -69,6 +95,7 @@ export class App {
 
     const sky = new Sky(this.camera, this.scene, this.renderer, skyColor);
     this.scene.add(sky.mesh);
+    this.skyBackground.set(skyColor);
 
     const grass = new Grass(island);
     this.scene.add(grass.mesh);
@@ -101,6 +128,7 @@ export class App {
 
     this.water = new Water(terrainData.water);
     this.water.setEnvironmentMap(sky.environmentMap);
+    this.water.setShoreMap(island.createShoreDistanceTexture(SHORE_MAP_EXTENT), SHORE_MAP_EXTENT);
     // Keep the water on its own layer so the cube camera (which only renders
     // layer 0) does not see the water surface and cause self-reflection issues.
     this.water.mesh.layers.set(1);
@@ -148,6 +176,12 @@ export class App {
       }
     }
 
+    for (const group of [jake.group, icosaedre.group]) {
+      group.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) obj.castShadow = true;
+      });
+    }
+
     this.rainOverlay = new RainOverlay();
 
     const path = terrainData.cameraPath || [];
@@ -171,6 +205,10 @@ export class App {
     this.canvas.addEventListener('wheel', this.handleWheel, { passive: false });
     this.canvas.addEventListener('touchstart', this.handleTouchStart, { passive: true });
     this.canvas.addEventListener('touchmove', this.handleTouchMove, { passive: false });
+    this.canvas.addEventListener('pointerdown', this.handlePointerDown);
+    this.canvas.addEventListener('pointermove', this.handlePointerMove);
+    this.canvas.addEventListener('pointerup', this.handlePointerUp);
+    this.canvas.addEventListener('pointercancel', this.handlePointerUp);
 
     this.loop.add(sky);
     this.loop.add(this.water);
@@ -187,6 +225,12 @@ export class App {
           const quat = this.pathQuaternionsCurve.getPoint(this.scrollProgress);
           this.camera.position.copy(pos);
           this.camera.quaternion.copy(quat);
+
+          // Drag-to-look offset: yaw around world up, pitch around the camera's own X axis.
+          this.lookYaw = THREE.MathUtils.damp(this.lookYaw, this.targetLookYaw, LOOK_DAMPING, dt);
+          this.lookPitch = THREE.MathUtils.damp(this.lookPitch, this.targetLookPitch, LOOK_DAMPING, dt);
+          this.camera.rotateOnWorldAxis(WORLD_UP, this.lookYaw);
+          this.camera.rotateX(this.lookPitch);
 
           // Update panels elevation
           for (let i = 0; i < stops.length; i++) {
@@ -218,6 +262,7 @@ export class App {
         }
 
         const isUnderwater = this.camera.position.y < 0;
+        if (isUnderwater !== this.wasUnderwater) this.applyAtmosphere(isUnderwater);
         if (this.wasUnderwater && !isUnderwater) {
           // Camera came out of the water
           this.dropletTimer = 4.0;
@@ -234,12 +279,24 @@ export class App {
       }
     });
 
+    // Everything that casts shadows is static or slow (trees, terrain, Jake,
+    // the turning icosahedron), so refresh the sun's shadow map every 3rd frame.
+    this.renderer.shadowMap.autoUpdate = false;
+    let frame = 0;
     this.loop.setRenderFn(() => {
+      if (frame++ % 3 === 0) this.renderer.shadowMap.needsUpdate = true;
       this.renderer.render(this.scene, this.camera);
       this.rainOverlay.render(this.renderer);
     });
 
+    this.applyAtmosphere(this.camera.position.y < 0);
     this.detachResize = attachResizeHandler(this.renderer, this.camera);
+  }
+
+  private applyAtmosphere(underwater: boolean): void {
+    this.fog.color.copy(underwater ? UNDERWATER_COLOR : HAZE_COLOR);
+    this.fog.density = underwater ? UNDERWATER_DENSITY : this.hazeDensity;
+    (this.scene.background as THREE.Color).copy(underwater ? UNDERWATER_COLOR : this.skyBackground);
   }
 
   start(): void {
@@ -253,15 +310,54 @@ export class App {
     this.canvas.removeEventListener('wheel', this.handleWheel);
     this.canvas.removeEventListener('touchstart', this.handleTouchStart);
     this.canvas.removeEventListener('touchmove', this.handleTouchMove);
+    this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
+    this.canvas.removeEventListener('pointermove', this.handlePointerMove);
+    this.canvas.removeEventListener('pointerup', this.handlePointerUp);
+    this.canvas.removeEventListener('pointercancel', this.handlePointerUp);
     this.rainOverlay.dispose();
     this.renderer.dispose();
   }
 
   private readonly handleWheel = (e: WheelEvent): void => {
     e.preventDefault();
+    // Hide the cursor while scrolling; it comes back on the next mouse move.
+    if (this.dragPointerId === null) this.canvas.classList.add('cursor-hidden');
     if (this.flying) return;
     this.targetScrollProgress += e.deltaY * 0.00004; // reduced scroll sensitivity
     this.targetScrollProgress = Math.max(0, Math.min(1, this.targetScrollProgress));
+  };
+
+  private readonly handlePointerDown = (e: PointerEvent): void => {
+    // Touch input is reserved for scrolling along the path.
+    if (e.pointerType === 'touch' || e.button !== 0) return;
+    this.dragPointerId = e.pointerId;
+    this.dragStartX = e.clientX;
+    this.dragStartY = e.clientY;
+    this.canvas.setPointerCapture(e.pointerId);
+    this.canvas.classList.remove('cursor-hidden');
+    this.canvas.classList.add('dragging');
+  };
+
+  private readonly handlePointerMove = (e: PointerEvent): void => {
+    if (e.pointerType !== 'touch' && (e.movementX !== 0 || e.movementY !== 0)) {
+      this.canvas.classList.remove('cursor-hidden');
+    }
+    if (e.pointerId !== this.dragPointerId) return;
+    // "Grab" the scene: dragging right/down pulls the view right/down.
+    const dx = e.clientX - this.dragStartX;
+    const dy = e.clientY - this.dragStartY;
+    this.targetLookYaw = THREE.MathUtils.clamp(dx * LOOK_SENSITIVITY, -LOOK_MAX_YAW, LOOK_MAX_YAW);
+    this.targetLookPitch = THREE.MathUtils.clamp(dy * LOOK_SENSITIVITY, -LOOK_MAX_PITCH, LOOK_MAX_PITCH);
+  };
+
+  private readonly handlePointerUp = (e: PointerEvent): void => {
+    if (e.pointerId !== this.dragPointerId) return;
+    this.dragPointerId = null;
+    if (this.canvas.hasPointerCapture(e.pointerId)) this.canvas.releasePointerCapture(e.pointerId);
+    this.canvas.classList.remove('dragging');
+    // Spring back to the path's framing.
+    this.targetLookYaw = 0;
+    this.targetLookPitch = 0;
   };
 
   private readonly handleTouchStart = (e: TouchEvent): void => {

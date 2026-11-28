@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ISLAND_TOP_RADIUS, BEACH_HIGH } from './Island';
 import type { Island } from './Island';
 import type { Updatable } from '../types';
+import { createNoise3D } from '../utils/SimplexNoise';
 
 /** Base blade dimensions at scale = 1. Both axes scale together to preserve aspect ratio. */
 const BASE_BLADE_HEIGHT = 0.4;
@@ -18,8 +19,10 @@ const BASE_GRID_STEP = 0.18;
 const GRASS_MIN_ELEV = BEACH_HIGH;
 const GRASS_MAX_ELEV = 1.2;
 
-const GRASS_BASE = new THREE.Color(0x60c824);
-const GRASS_TIP = new THREE.Color(0xb4f040);
+// Per-blade tints: lush vs. sun-dried patches, chosen by low-frequency noise.
+const GRASS_LUSH = new THREE.Color(0x5a9a2e);
+const GRASS_LUSH_LIGHT = new THREE.Color(0x86bb40);
+const GRASS_DRY = new THREE.Color(0x93a345);
 
 /**
  * Instanced low-poly grass blades with a vertex-shader wind sway.
@@ -40,7 +43,8 @@ export class Grass implements Updatable {
     const bladeHeight = BASE_BLADE_HEIGHT * scale;
     const bladeHalfWidth = BASE_BLADE_HALF_WIDTH * scale;
     const geo = Grass.makeBladeGeometry(bladeHeight, bladeHalfWidth);
-    const mat = new THREE.MeshBasicMaterial({
+    // Lambert so blades are lit by the sun/sky and receive tree & mountain shadows.
+    const mat = new THREE.MeshLambertMaterial({
       vertexColors: true,
       side: THREE.DoubleSide,
     });
@@ -69,11 +73,23 @@ export class Grass implements Updatable {
          transformed.x += gust * 0.18 * topMask;
          transformed.z += gust * 0.10 * topMask;`,
       );
+      // Blades use an upward normal; keep it for back faces too, otherwise
+      // DoubleSide flips it and half the blades render dark.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <normal_fragment_begin>',
+        `#include <normal_fragment_begin>
+         normal = normalize( vNormal );`,
+      );
     };
 
     this.mesh = new THREE.InstancedMesh(geo, mat, positions.length);
     this.mesh.name = 'Grass';
     this.mesh.frustumCulled = false;
+    this.mesh.receiveShadow = true;
+    // Layer 1 (like the water) is seen by the main camera but skipped by the
+    // reflection cube camera: ~100k blades × 6 cube faces for an invisible
+    // detail in a 128px reflection was the single most expensive draw.
+    this.mesh.layers.set(1);
     this.populate(positions);
   }
 
@@ -105,6 +121,7 @@ export class Grass implements Updatable {
     const dummy = new THREE.Object3D();
     const tmpColor = new THREE.Color();
     const count = positions.length / 3;
+    const patchNoise = createNoise3D(7);
 
     for (let i = 0; i < count; i++) {
       const x = positions[i * 3];
@@ -118,7 +135,11 @@ export class Grass implements Updatable {
       dummy.updateMatrix();
       this.mesh.setMatrixAt(i, dummy.matrix);
 
-      tmpColor.copy(GRASS_BASE).lerp(GRASS_TIP, Math.random() * 0.75);
+      const dryness = THREE.MathUtils.smoothstep(patchNoise(x * 0.12, 0, z * 0.12), 0.2, 0.9) * 0.45;
+      tmpColor.copy(GRASS_LUSH)
+        .lerp(GRASS_LUSH_LIGHT, Math.random() * 0.6)
+        .lerp(GRASS_DRY, dryness + Math.random() * 0.1)
+        .multiplyScalar(0.85 + Math.random() * 0.25);
       this.mesh.setColorAt(i, tmpColor);
     }
 
@@ -134,9 +155,10 @@ export class Grass implements Updatable {
       0, height, 0,
     ]);
     const normals = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]);
+    // Darker roots fake the ambient occlusion inside a dense lawn.
     const colors = new Float32Array([
-      0.68, 0.68, 0.68,
-      0.68, 0.68, 0.68,
+      0.38, 0.38, 0.38,
+      0.38, 0.38, 0.38,
       1.00, 1.00, 1.00,
     ]);
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));

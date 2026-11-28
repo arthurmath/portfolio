@@ -39,6 +39,10 @@ body {
   cursor: grabbing;
 }
 
+#scene.cursor-hidden {
+  cursor: none;
+}
+
 #hud {
   position: absolute;
   top: 24px;

@@ -51,6 +51,11 @@ const FACE_COLORS = [
     0xffffff,
 ];
 
+// Global darkening applied on top of FACE_COLORS.
+const FACE_TINT = 0xd8d8d8;
+// Saturation multiplier applied to each face color (1 = unchanged).
+const FACE_SATURATION = 1.35;
+
 export class Icosaedre implements Updatable {
     readonly group: THREE.Group;
     private innerGroup: THREE.Group;
@@ -87,6 +92,8 @@ export class Icosaedre implements Updatable {
         const geometry = this.createGreatIcosahedronGeometry(sourceVertices);
         const material = new THREE.MeshBasicMaterial({
             vertexColors: true,
+            // Multiplies every face color: lower = darker overall.
+            color: FACE_TINT,
             side: THREE.DoubleSide,
         });
 
@@ -125,6 +132,7 @@ export class Icosaedre implements Updatable {
         const positions: number[] = [];
         const colors: number[] = [];
         const color = new THREE.Color();
+        const hsl = { h: 0, s: 0, l: 0 };
 
         for (let faceIndex = 0; faceIndex < GREAT_ICOSAHEDRON_FACES.length; faceIndex++) {
             const face = [...GREAT_ICOSAHEDRON_FACES[faceIndex]] as [number, number, number];
@@ -139,6 +147,8 @@ export class Icosaedre implements Updatable {
             }
 
             color.setHex(FACE_COLORS[faceIndex % FACE_COLORS.length]);
+            color.getHSL(hsl);
+            color.setHSL(hsl.h, Math.min(1, hsl.s * FACE_SATURATION), hsl.l);
 
             for (const vertexIndex of face) {
                 const vertex = sourceVertices[vertexIndex];

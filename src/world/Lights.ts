@@ -1,29 +1,36 @@
 import * as THREE from 'three';
 
+/**
+ * Direction *towards* the sun (normalized). Shared with the water shader so the
+ * specular glints on the sea line up with the light that shades the island.
+ * A mid-afternoon elevation (~40°) gives readable, fairly long shadows.
+ */
+export const SUN_DIRECTION = new THREE.Vector3(-25, 30, 20).normalize();
+export const SUN_COLOR = new THREE.Color(0xfff1dc);
+
+const SUN_DISTANCE = 60;
+
 export function createLights(): THREE.Object3D[] {
-  const hemi = new THREE.HemisphereLight(0x80ccdd, 0x66aa44, 1.75);
+  // Sky dome fill: cool blue from above, warm green-brown bounce from the ground.
+  // Kept fairly low so the sun actually models the shapes (no flat ambient wash).
+  const hemi = new THREE.HemisphereLight(0xbfdcff, 0x6b7448, 1.5);
   hemi.position.set(0, 50, 0);
 
-  const ambient = new THREE.AmbientLight(0xffffff, 1.25);
+  const sun = new THREE.DirectionalLight(SUN_COLOR, 3.8);
+  sun.position.copy(SUN_DIRECTION).multiplyScalar(SUN_DISTANCE);
+  sun.castShadow = true;
 
-  const sun = new THREE.DirectionalLight(0xfff0d0, 5.0);
-  sun.position.set(-20, 40, 20);
-  sun.castShadow = false;
-  sun.shadow.mapSize.width = 2048;
-  sun.shadow.mapSize.height = 2048;
-  sun.shadow.camera.left = -30;
-  sun.shadow.camera.right = 30;
-  sun.shadow.camera.top = 30;
-  sun.shadow.camera.bottom = -30;
+  // The shadow frustum only needs to cover the island (≈ 40 × 40 units).
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -24;
+  sun.shadow.camera.right = 24;
+  sun.shadow.camera.top = 24;
+  sun.shadow.camera.bottom = -24;
+  sun.shadow.camera.near = 10;
+  sun.shadow.camera.far = 120;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.04;
+  sun.shadow.radius = 3;
 
-  // // Add a visual representation for the sun
-  // const sunGeometry = new THREE.SphereGeometry(2, 32, 32);
-  // const sunMaterial = new THREE.MeshBasicMaterial({ color: 0xfff0d0 });
-  // const sunMesh = new THREE.Mesh(sunGeometry, sunMaterial);
-
-  // // Position the visual sun far away in the same direction as the light
-  // // so it appears to be in the sky (inside the 400-unit sky cylinder)
-  // sunMesh.position.copy(sun.position).normalize().multiplyScalar(350);
-
-  return [hemi, ambient, sun];
+  return [hemi, sun];
 }

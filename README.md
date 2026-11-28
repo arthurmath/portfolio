@@ -104,13 +104,24 @@ After opening the app, you can access <http://localhost:5175/editor.html/> to op
 
 ## Performance notes
 
-- No real-time shadows (bad for performances).
+- One 2048² sun shadow map, tightly fitted to the island and refreshed every
+  3rd frame (the casters are static or slow); the water's reflection cube
+  camera skips shadow-map re-renders.
+- The reflection cube camera (128², every 2nd frame) only sees layer 0: water
+  and grass live on layer 1, so the ~100k grass blades are drawn once per frame.
+- Image-based lighting comes from a static PMREM captured once from the sky.
+- Terrain: the 100×100 sculpt grid is upsampled (bicubic + domain-warped
+  ridged noise) into a 320×320 smooth-shaded mesh. Hydraulic erosion
+  (~60k droplets, `utils/HydraulicErosion.ts`) runs once at load (~150 ms) and
+  is kept as a fixed layer, so editor sculpting stays interactive. Fine detail
+  (rock cracks, strata, forest canopy, sand grain) is a triplanar lookup of a
+  precomputed tiling texture (`utils/DetailTexture.ts`) — no extra geometry.
+- Water: 256×256 vertex-displaced grid; small ripples and foam noise come from a
+  precomputed, mipmapped tileable texture instead of per-pixel noise.
+  Shoreline depth/foam use a signed-distance texture computed at startup.
 - One draw call for grass via `InstancedMesh`; the wind sway runs entirely
   in the vertex shader.
-- Water displacement is also vertex-shader-based; no CPU work per frame.
-- `pixelRatio` is capped at 2.
-- Materials are mostly `MeshLambertMaterial` with `flatShading: true` for
-  the low-poly look.
+- `pixelRatio` is capped at 1.5.
 
 
 ## Credits : 
@@ -126,8 +137,6 @@ Developed on Cursor
 
 # Todo :
 
-ajouter un objet sur le rond de sable
-textures on the moutains
 make the app faster/lighter
 publier sur x et tagger threejs
 

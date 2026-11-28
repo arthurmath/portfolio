@@ -28,7 +28,8 @@ export class AssetLoader {
 
   /**
    * Loads a GLB and returns its scene root, ready to be added to the world.
-   * Materials are left as-is so artists' colors carry over.
+   * Artists' colors carry over; materials are only made physically plausible
+   * (non-metallic foliage, alpha-tested leaves) and set to cast/receive shadows.
    */
   async loadModel(path: string): Promise<THREE.Object3D> {
     const gltf = await this.loadGLTF(path);
@@ -37,17 +38,22 @@ export class AssetLoader {
       gltf.scene.traverse((obj) => {
         if ((obj as THREE.Mesh).isMesh) {
           const mesh = obj as THREE.Mesh;
-          // Boost materials that might appear too dark in low-poly scenes
           if (mesh.material) {
             const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
             materials.forEach((m) => {
-              if ('envMapIntensity' in m) {
-                (m as any).envMapIntensity = 5000.0;
+              if (m instanceof THREE.MeshStandardMaterial) {
+                // Exported foliage/bark comes with metalness 0.4, which makes
+                // leaves and trunks look like painted metal. Nature is dielectric.
+                m.metalness = 0;
+                m.roughness = Math.max(m.roughness, 0.85);
+                m.envMapIntensity = 1;
               }
-              // Add a subtle emissive glow to brighten the model without changing scene lights
-              if ('emissive' in m && 'color' in m) {
-                const mat = m as any;
-                mat.emissive.copy(mat.color).multiplyScalar(0.05);
+              // Leaves are exported as BLEND: alpha-test instead so they sort
+              // correctly and cast shadows with the right silhouette.
+              if (m.transparent) {
+                m.transparent = false;
+                m.alphaTest = 0.5;
+                m.depthWrite = true;
               }
             });
           }
@@ -60,8 +66,8 @@ export class AssetLoader {
     root.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;
-        mesh.castShadow = false;
-        mesh.receiveShadow = false;
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
       }
     });
 
